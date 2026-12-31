@@ -1,9 +1,9 @@
 {
   "name": "summit-ghg-calculator",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/engine.test.js tests/tier1.test.js tests/sedg.test.js",
+    "test": "node --test tests/engine.test.js tests/tier1.test.js tests/sedg.test.js tests/iclca2026.test.js",
     "lint": "node lint.mjs",
     "build": "node build.mjs"
   }

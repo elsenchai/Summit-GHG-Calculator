@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Summit GHG Calculator (v2.1)</title>
+  <title>Summit GHG Calculator — ICLCA 2026</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -88,7 +88,7 @@
     th.num, td.num { text-align: right; }
     [hidden] { display: none !important; }
     .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
-    .tab-btn { flex: 1 1 220px; font-weight: 600; }
+    .tab-btn { flex: 1 1 150px; font-weight: 600; font-size: 0.9rem; }
     .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin: 0.75rem 0; }
     fieldset legend { font-size: 0.85rem; font-weight: 600; padding: 0 0.3rem; }
@@ -129,20 +129,77 @@
     .chart-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
     .legend-swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 2px; }
     .chart-empty { color: var(--muted); font-size: 0.88rem; padding: 0.75rem 0; margin: 0; }
+    .page-subtitle { margin: -0.85rem 0 1rem; color: var(--muted); font-size: 0.95rem; }
+    .status-badge { display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em; border-radius: 999px; padding: 0.15rem 0.5rem; white-space: nowrap; }
+    .status-badge.known { background: #dcfce7; color: #166534; }
+    .status-badge.assumed { background: #fef3c7; color: #92400e; }
+    .status-badge.screening { background: #e0f2fe; color: #075985; }
+    .iclca-hero { border-left: 4px solid var(--accent); }
+    .iclca-hero h2 { margin-bottom: 0.2rem; }
+    .iclca-case-line { font-weight: 600; color: #334155; margin: 0.2rem 0 0.5rem; }
+    .iclca-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.6rem; margin: 0.75rem 0; }
+    .iclca-fact { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 0.55rem 0.65rem; }
+    .iclca-fact small { display: block; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.12rem; }
+    .iclca-fact strong { display: block; font-size: 0.87rem; line-height: 1.35; }
+    .iclca-section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem 0.75rem; flex-wrap: wrap; }
+    .iclca-section-head h3 { margin-bottom: 0.2rem; }
+    .iclca-section-head .status-badge { margin-top: 0.15rem; }
+    .iclca-travel-columns, .iclca-travel-row { display: grid; grid-template-columns: minmax(175px, 1.6fr) minmax(80px, 0.65fr) minmax(105px, 0.85fr) minmax(110px, 1fr); gap: 0.5rem; align-items: end; }
+    .iclca-travel-columns { font-size: 0.76rem; font-weight: 600; color: var(--muted); padding: 0.1rem 0 0.25rem; }
+    .iclca-travel-row { margin-bottom: 0.45rem; }
+    .iclca-travel-zone { font-size: 0.88rem; font-weight: 600; padding-bottom: 0.5rem; line-height: 1.25; }
+    .iclca-travel-zone small { display: block; color: var(--muted); font-size: 0.74rem; font-weight: 400; margin-top: 0.1rem; }
+    .iclca-travel-field { font-size: 0.8rem; font-weight: 600; gap: 0.2rem; }
+    .iclca-travel-field-label { display: none; color: var(--muted); font-size: 0.74rem; }
+    .iclca-travel-row input, .iclca-travel-row select { width: 100%; min-width: 0; padding: 0.42rem 0.48rem; font-size: 0.84rem; }
+    .iclca-summary { font-size: 0.82rem; color: var(--muted); margin: 0.35rem 0 0; }
+    .iclca-quickfacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.55rem; margin: 0.65rem 0; }
+    .iclca-quickfact { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 0.55rem 0.65rem; font-size: 0.84rem; }
+    .iclca-quickfact strong { display: block; margin-bottom: 0.15rem; }
+    .iclca-action-list { display: grid; gap: 0.55rem; margin-top: 0.5rem; }
+    .action-item { border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 0.75rem; display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; align-items: start; }
+    .action-item h4 { margin: 0; font-size: 0.93rem; }
+    .action-item p { margin: 0.22rem 0 0; font-size: 0.82rem; color: var(--muted); }
+    .action-saving { color: var(--accent); font-weight: 800; font-size: 0.93rem; white-space: nowrap; text-align: right; }
+    .action-saving small { display: block; color: var(--muted); font-size: 0.7rem; font-weight: 600; }
+    .action-tier { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 0.8rem 0 0.1rem; }
+    .iclca-list { margin: 0.35rem 0 0; padding-left: 1.15rem; font-size: 0.86rem; }
+    .iclca-list li { margin-bottom: 0.28rem; }
+    .iclca-list.source-list { padding-left: 1.3rem; }
+    .iclca-list.source-list li { margin-bottom: 0.45rem; overflow-wrap: anywhere; }
+    .iclca-source-title { font-weight: 600; }
+    .iclca-source-url { color: var(--muted); word-break: break-word; }
+    .iclca-source-meta { color: var(--muted); font-size: 0.8rem; }
+    .iclca-callout { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-top: 0.5rem; }
+    .iclca-callout > div { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem 0.7rem; }
+    .iclca-callout h4 { margin: 0 0 0.25rem; font-size: 0.85rem; }
+    .iclca-report .stat strong { display: block; font-size: 1.3rem; }
+    .iclca-report .chart-box { margin-top: 0.15rem; }
 
     @media (max-width: 700px) {
       .sedg-columns { display: none; }
       .sedg-row { grid-template-columns: 1fr 1fr; padding: 0.65rem; border: 1px solid var(--border); border-radius: 6px; background: #f8fafc; }
       .sedg-field-label { display: block; }
       .sedg-row .sedg-remove-btn { align-self: end; }
+      .iclca-travel-columns { display: none; }
+      .iclca-travel-row { grid-template-columns: 1fr 1fr; padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px; background: #f8fafc; }
+      .iclca-travel-zone { grid-column: 1 / -1; padding-bottom: 0; }
+      .iclca-travel-field-label { display: block; }
+      .iclca-travel-row > .iclca-travel-field:last-child { grid-column: 1 / -1; }
+      .iclca-callout { grid-template-columns: 1fr; }
     }
 
     @media print {
       body { background: #fff; margin: 0; max-width: none; }
-      header, #input-card, #tier1-card, #sedg-card, .tabs, .no-print, #error-banner { display: none !important; }
+      header, #input-card, #tier1-card, #sedg-card, #iclca-card, .tabs, .no-print, #error-banner { display: none !important; }
       .card { border: none; padding: 0; }
       .chart-box, .table-scroll { overflow: visible; }
       .sedg-report .stat, .sedg-report .sedg-chart-block, .sedg-report .sedg-summary-block { break-inside: avoid; }
+      .iclca-report .iclca-chart-block { break-inside: avoid; }
+      .iclca-report h3, .iclca-report .action-tier { break-after: avoid; page-break-after: avoid; }
+      .iclca-report .stat, .iclca-report .action-wrap, .iclca-report .action-item, .iclca-report .iclca-fact, .iclca-report .source-list li { break-inside: avoid; page-break-inside: avoid; }
+      .iclca-callout { display: block; }
+      .iclca-callout > div { break-inside: avoid; page-break-inside: avoid; margin-bottom: 0.65rem; }
       .legend-swatch { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
@@ -150,19 +207,311 @@
 <body>
   <header>
     <h1>Summit GHG Calculator</h1>
-    <span class="badge">v2.1</span>
+    <p class="page-subtitle">ICLCA 2026 event carbon case study · SEDG Scope 1 &amp; 2 · generic event tools</p>
+    <span class="badge">v2.2</span>
     <span id="factor-badge" class="badge">Loading emission factors...</span>
   </header>
 
   <div class="tabs">
-    <button type="button" id="tab-tier1" class="tab-btn active" aria-pressed="true">Tier 1 · Quick Screening</button>
+    <button type="button" id="tab-iclca" class="tab-btn active" aria-pressed="true">ICLCA 2026</button>
+    <button type="button" id="tab-tier1" class="tab-btn" aria-pressed="false">Tier 1 · Quick</button>
     <button type="button" id="tab-tier2" class="tab-btn" aria-pressed="false">Tier 2 · Detailed</button>
-    <button type="button" id="tab-sedg" class="tab-btn" aria-pressed="false">SEDG · Scope 1 &amp; 2</button>
+    <button type="button" id="tab-sedg" class="tab-btn" aria-pressed="false">SEDG · SME</button>
   </div>
 
   <div id="error-banner" class="error" role="alert" hidden></div>
 
-  <section id="tier1-card" class="card">
+  <div id="iclca-card">
+    <form id="iclca-form">
+      <section class="card iclca-hero">
+        <div class="badge-row">
+          <span class="status-badge known">Known event facts</span>
+          <span class="status-badge assumed">Editable assumptions</span>
+          <span class="status-badge screening">Screening estimate — not measured</span>
+        </div>
+        <h2>ICLCA 2026 Event Carbon Snapshot</h2>
+        <p class="iclca-case-line" id="iclca-event-line"></p>
+        <p class="subtle">
+          A transparent screening estimate for the 12th International Conference on Low Carbon
+          Asia. The public event facts are pre-filled; because no granular dataset is available
+          yet, the activity numbers below are editable assumptions.
+        </p>
+        <div id="iclca-event-facts" class="iclca-facts"></div>
+        <p class="sedg-note">
+          <strong>No granular dataset yet.</strong> You can accept the baseline assumptions and
+          click Calculate immediately. Replace them with actual registration, hotel, venue or
+          survey data as it becomes available; every assumption is labelled in the report.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="iclca-section-head">
+          <h3>1. Travel to Shanghai</h3>
+          <span class="status-badge assumed">Editable assumption</span>
+        </div>
+        <p class="subtle">
+          The 24-country participation is a known event fact. We do not know the split by
+          country yet, so this groups delegates into six origin zones. Change the people,
+          round-trip distance or travel mode as better data arrives.
+        </p>
+        <div class="iclca-travel-columns" aria-hidden="true">
+          <span>Origin group</span>
+          <span>People</span>
+          <span>Round-trip km</span>
+          <span>How they travel</span>
+        </div>
+        <div id="iclca-travel-rows"></div>
+        <p id="iclca-participant-summary" class="iclca-summary"></p>
+        <p class="subtle">
+          The baseline assumes mostly host-country and regional attendance. Replace these
+          counts first when actual registration data is available — travel is the largest
+          source of uncertainty.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="iclca-section-head">
+          <h3>2. Hotel stays</h3>
+          <span class="status-badge assumed">Editable assumption</span>
+        </div>
+        <p class="subtle">
+          Only participants from outside Shanghai are assumed to stay in a hotel. The
+          programme runs from 19 to 22 October, so the baseline assumes 3 nights and one guest
+          per room.
+        </p>
+        <div class="grid-3">
+          <label>
+            Share of out-of-town guests in a hotel (%)
+            <input id="iclca-hotel-share" type="number" min="0" max="100" step="any" inputmode="decimal">
+          </label>
+          <label>
+            Average nights per hotel guest
+            <input id="iclca-hotel-nights" type="number" min="0" step="any" inputmode="decimal">
+          </label>
+          <label>
+            Guests per room
+            <input id="iclca-hotel-room-sharing" type="number" min="0.1" step="0.1" inputmode="decimal">
+          </label>
+        </div>
+        <p id="iclca-hotel-summary" class="iclca-summary"></p>
+      </section>
+
+      <section class="card">
+        <div class="iclca-section-head">
+          <h3>3. Venue electricity</h3>
+          <span class="status-badge assumed">Editable assumption</span>
+        </div>
+        <p class="subtle">
+          The main conference used the School of Environmental Science and Engineering at SJTU
+          on 20–21 October. There is no metered venue energy data yet, so we estimate
+          3.03 kWh per attendee per core day from a comparable academic conference.
+        </p>
+        <div class="grid-3">
+          <label>
+            Actual venue electricity (kWh) — optional
+            <input id="iclca-venue-kwh" type="number" min="0" step="any" inputmode="decimal" placeholder="Leave blank to use the estimate">
+          </label>
+        </div>
+        <p id="iclca-venue-summary" class="iclca-summary"></p>
+      </section>
+
+      <section class="card">
+        <div class="iclca-section-head">
+          <h3>4. Food and drinks</h3>
+          <span class="status-badge assumed">Editable assumption</span>
+        </div>
+        <p class="subtle">
+          The programme lists 2 lunches, 1 gala dinner and 4 coffee/tea breaks. All participants
+          are assumed to attend each. Choose the closest menu style; the baseline uses mixed
+          catering for lunches and a banquet for the gala.
+        </p>
+        <div class="grid-3">
+          <label>
+            Lunch style
+            <select id="iclca-lunch-style"></select>
+          </label>
+          <label>
+            Gala dinner style
+            <select id="iclca-gala-style"></select>
+          </label>
+        </div>
+        <p id="iclca-meal-summary" class="iclca-summary"></p>
+      </section>
+
+      <section class="card">
+        <div class="iclca-section-head">
+          <h3>5. Shuttle and tour buses</h3>
+          <span class="status-badge assumed">Editable assumption</span>
+        </div>
+        <p class="subtle">
+          The published shuttle loops cover the hotel-to-venue trips, the campus tour and the
+          technical tour. We approximate 160 coach-km and 30 passengers per coach; replace
+          these if exact route or passenger data becomes available.
+        </p>
+        <div class="grid-3">
+          <label>
+            Shuttle and tour coach distance (km)
+            <input id="iclca-shuttle-km" type="number" min="0" step="any" inputmode="decimal">
+          </label>
+          <label>
+            Average passengers per coach
+            <input id="iclca-shuttle-occupancy" type="number" min="1" step="any" inputmode="decimal">
+          </label>
+        </div>
+        <p id="iclca-shuttle-summary" class="iclca-summary"></p>
+      </section>
+
+      <section class="card">
+        <div class="iclca-section-head">
+          <h3>6. Conference materials and waste</h3>
+          <span class="status-badge assumed">Editable assumption</span>
+        </div>
+        <p class="subtle">
+          No material or waste data is available for ICLCA yet. We use a benchmark from a
+          comparable 2025 academic conference: 3.1 kgCO2e per person, covering printing/paper,
+          attendee swag and waste. Set this to 0 if you want to exclude it.
+        </p>
+        <div class="grid-3">
+          <label>
+            Materials &amp; waste (kgCO2e per attendee)
+            <input id="iclca-materials-per-attendee" type="number" min="0" step="any" inputmode="decimal">
+          </label>
+        </div>
+        <p id="iclca-materials-summary" class="iclca-summary"></p>
+      </section>
+
+      <div class="card">
+        <div class="sedg-form-footer">
+          <button type="submit" id="iclca-calculate-btn" class="primary">Calculate ICLCA 2026 snapshot</button>
+          <button type="button" id="iclca-reset-btn">Reset to baseline assumptions</button>
+          <p class="subtle">
+            All calculations and exports run locally in your browser. The result is a
+            screening estimate, not an audited footprint.
+          </p>
+        </div>
+        <p class="sedg-note">
+          The report separates public event facts from assumptions, lists what to collect
+          next, and ranks practical action levers. It uses sourced emission factors, not the
+          placeholder event factors used by the generic Tier 1/Tier 2 tools.
+        </p>
+      </div>
+    </form>
+  </div>
+
+  <section id="iclca-report" class="card iclca-report" hidden>
+    <div class="report-head">
+      <div>
+        <div class="badge-row">
+          <span class="status-badge screening">Screening estimate</span>
+          <span class="status-badge known">Public event facts</span>
+          <span class="status-badge assumed">Editable assumptions</span>
+        </div>
+        <h2 id="iclca-report-title" style="margin-top: 0.55rem;">ICLCA 2026 Event Carbon Snapshot</h2>
+        <p id="iclca-report-meta" class="subtle" style="margin-top: -0.35rem;"></p>
+      </div>
+    </div>
+
+    <p id="iclca-report-note" class="sedg-note">
+      <strong>Read this first:</strong> this is an assumption-based screening estimate for
+      ICLCA 2026. Every non-public activity value is editable and labelled below. It is not a
+      measured or audited footprint.
+    </p>
+
+    <div class="stats">
+      <div class="stat">
+        <small>Total footprint</small>
+        <strong id="iclca-stat-total">—</strong>
+        <span class="stat-unit">tCO2e</span>
+      </div>
+      <div class="stat">
+        <small>Per attendee</small>
+        <strong id="iclca-stat-per-attendee">—</strong>
+        <span class="stat-unit">kgCO2e</span>
+      </div>
+      <div class="stat">
+        <small>Per attendee per core day</small>
+        <strong id="iclca-stat-per-day">—</strong>
+        <span class="stat-unit">kgCO2e</span>
+      </div>
+      <div class="stat">
+        <small>Travel share</small>
+        <strong id="iclca-stat-travel-share">—</strong>
+        <span class="stat-unit">of total footprint</span>
+      </div>
+    </div>
+
+    <div class="iclca-chart-block">
+      <h3 class="chart-title">Where the emissions come from (tCO2e)</h3>
+      <div id="iclca-category-chart" class="chart-box"></div>
+      <div class="table-scroll">
+        <table class="sedg-summary-table">
+          <thead>
+            <tr>
+              <th scope="col">Source</th>
+              <th scope="col" class="num">tCO2e</th>
+              <th scope="col" class="num">Share</th>
+            </tr>
+          </thead>
+          <tbody id="iclca-category-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="iclca-chart-block">
+      <h3 class="chart-title">Travel emissions by origin zone (tCO2e)</h3>
+      <div id="iclca-travel-chart" class="chart-box"></div>
+    </div>
+
+    <div class="iclca-block">
+      <h3 class="chart-title">What to do next</h3>
+      <p class="subtle">
+        These are indicative savings if one change were applied to the current scenario.
+        They are useful for prioritisation, not promises; some levers are alternatives or
+        require a future edition.
+      </p>
+      <div id="iclca-action-list" class="iclca-action-list"></div>
+    </div>
+
+    <div class="iclca-block">
+      <h3 class="chart-title">What we know</h3>
+      <ul id="iclca-known-facts" class="iclca-list"></ul>
+    </div>
+
+    <div class="iclca-block">
+      <h3 class="chart-title">What we assumed</h3>
+      <ul id="iclca-assumptions" class="iclca-list"></ul>
+    </div>
+
+    <div class="iclca-callout">
+      <div>
+        <h4>What to collect next</h4>
+        <ul id="iclca-data-gaps" class="iclca-list"></ul>
+      </div>
+      <div>
+        <h4>Not included in this estimate</h4>
+        <ul id="iclca-exclusions" class="iclca-list"></ul>
+      </div>
+    </div>
+
+    <div class="iclca-block">
+      <h3 class="chart-title">Method and boundary</h3>
+      <p id="iclca-methodology" class="subtle"></p>
+    </div>
+
+    <div class="iclca-block">
+      <h3 class="chart-title">Sources</h3>
+      <ol id="iclca-sources" class="iclca-list source-list"></ol>
+    </div>
+
+    <div class="actions no-print">
+      <button type="button" id="iclca-export-csv-btn">Export CSV</button>
+      <button type="button" id="iclca-export-json-btn">Export JSON</button>
+      <button type="button" id="iclca-print-btn">Print / Save PDF</button>
+      <button type="button" id="iclca-edit-btn">Edit assumptions</button>
+    </div>
+  </section>
+
+  <section id="tier1-card" class="card" hidden>
     <h2>Tier 1 — Quick Screening</h2>
     <p class="subtle">Estimate a conference footprint from six low-data inputs (DRAFT surrogate model).</p>
     <form id="tier1-form">

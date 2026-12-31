@@ -17,6 +17,7 @@ const jsFiles = [
   'tests/engine.test.js',
   'tests/tier1.test.js',
   'tests/sedg.test.js',
+  'tests/iclca2026.test.js',
 ];
 for (const rel of jsFiles) {
   const result = spawnSync(process.execPath, ['--check', join(ROOT, rel)], { encoding: 'utf8' });
@@ -25,8 +26,8 @@ for (const rel of jsFiles) {
   }
 }
 
-// 2. Validate both data files parse as JSON.
-for (const rel of ['data/factors.json', 'data/tier1.json', 'data/sedg.json']) {
+// 2. Validate all data files parse as JSON.
+for (const rel of ['data/factors.json', 'data/tier1.json', 'data/sedg.json', 'data/iclca2026.json']) {
   try {
     JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
   } catch (err) {

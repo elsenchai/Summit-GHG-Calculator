@@ -159,6 +159,108 @@ function validateSedg(data) {
   }
 }
 
+// Check that data/iclca2026.json can be embedded in the offline build safely.
+function validateIclca(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('data/iclca2026.json must be an object.');
+  }
+  for (const field of ['schemaVersion', 'mode', 'factorSetVersion', 'methodology']) {
+    if (typeof data[field] !== 'string' || !data[field]) {
+      throw new Error(`data/iclca2026.json is missing a valid "${field}" string.`);
+    }
+  }
+  if (!data.event || typeof data.event !== 'object') {
+    throw new Error('data/iclca2026.json must have an "event" object.');
+  }
+  for (const field of ['id', 'name', 'shortName', 'startDate', 'endDate', 'venue', 'address', 'city', 'country']) {
+    if (typeof data.event[field] !== 'string' || !data.event[field]) {
+      throw new Error(`data/iclca2026.json event.${field} must be a non-empty string.`);
+    }
+  }
+  for (const field of ['reportedParticipants', 'countries', 'coreDays', 'programmeDays']) {
+    if (!Number.isInteger(data.event[field]) || data.event[field] < 1) {
+      throw new Error(`data/iclca2026.json event.${field} must be a positive integer.`);
+    }
+  }
+  if (!data.event.mealCounts || typeof data.event.mealCounts !== 'object') {
+    throw new Error('data/iclca2026.json must have an event.mealCounts object.');
+  }
+  for (const field of ['lunchDays', 'galaDinners', 'coffeeBreaks']) {
+    if (!Number.isInteger(data.event.mealCounts[field]) || data.event.mealCounts[field] < 0) {
+      throw new Error(`data/iclca2026.json event.mealCounts.${field} must be a non-negative integer.`);
+    }
+  }
+  if (!data.factors || typeof data.factors !== 'object') {
+    throw new Error('data/iclca2026.json must have a "factors" object.');
+  }
+  const checkFactor = (path, factor) => {
+    if (!factor || typeof factor !== 'object') {
+      throw new Error(`data/iclca2026.json factors.${path} must be an object.`);
+    }
+    for (const field of ['label', 'unit']) {
+      if (typeof factor[field] !== 'string' || !factor[field]) {
+        throw new Error(`data/iclca2026.json factors.${path}.${field} must be a non-empty string.`);
+      }
+    }
+    if (!Number.isFinite(factor.value) || factor.value < 0) {
+      throw new Error(`data/iclca2026.json factors.${path}.value must be a non-negative number.`);
+    }
+    if (!Array.isArray(factor.sourceIds) || !factor.sourceIds.every((id) => typeof id === 'string')) {
+      throw new Error(`data/iclca2026.json factors.${path}.sourceIds must be a string array.`);
+    }
+  };
+  for (const key of ['grid', 'rail', 'hotel', 'coach', 'materialsWaste', 'venueBenchmark']) {
+    checkFactor(key, data.factors[key]);
+  }
+  for (const key of ['domestic', 'shortHaul', 'longHaul']) {
+    checkFactor(`flights.${key}`, data.factors.flights?.[key]);
+  }
+  for (const style of ['mixed', 'vegetarian', 'vegan']) {
+    checkFactor(`meals.lunch.${style}`, data.factors.meals?.lunch?.[style]);
+  }
+  for (const style of ['banquet', 'vegetarian', 'vegan']) {
+    checkFactor(`meals.gala.${style}`, data.factors.meals?.gala?.[style]);
+  }
+  checkFactor('meals.coffeeBreak', data.factors.meals?.coffeeBreak);
+  if (!Array.isArray(data.sources) || data.sources.length === 0) {
+    throw new Error('data/iclca2026.json must have a non-empty "sources" array.');
+  }
+  for (const source of data.sources) {
+    for (const field of ['id', 'title', 'url']) {
+      if (!source || typeof source[field] !== 'string' || !source[field]) {
+        throw new Error(`Each data/iclca2026.json source needs a valid "${field}" string.`);
+      }
+    }
+  }
+  if (!Array.isArray(data.facts) || !Array.isArray(data.dataGaps) || !Array.isArray(data.exclusions)) {
+    throw new Error('data/iclca2026.json facts, dataGaps and exclusions must be arrays.');
+  }
+  if (!data.scenario || !Array.isArray(data.scenario.travel) || data.scenario.travel.length === 0) {
+    throw new Error('data/iclca2026.json scenario.travel must be a non-empty array.');
+  }
+  const zoneKeys = new Set();
+  for (const zone of data.scenario.travel) {
+    for (const field of ['key', 'label']) {
+      if (typeof zone[field] !== 'string' || !zone[field]) {
+        throw new Error(`Each data/iclca2026.json travel zone needs a valid "${field}" string.`);
+      }
+    }
+    if (zoneKeys.has(zone.key)) {
+      throw new Error(`Duplicate travel zone "${zone.key}" in data/iclca2026.json.`);
+    }
+    zoneKeys.add(zone.key);
+    if (!Number.isInteger(zone.defaultCount) || zone.defaultCount < 0) {
+      throw new Error(`data/iclca2026.json zone "${zone.key}" defaultCount must be a non-negative integer.`);
+    }
+    if (!Number.isFinite(zone.roundTripKm) || zone.roundTripKm < 0) {
+      throw new Error(`data/iclca2026.json zone "${zone.key}" roundTripKm must be a non-negative number.`);
+    }
+    if (!['air', 'rail', 'none'].includes(zone.mode)) {
+      throw new Error(`data/iclca2026.json zone "${zone.key}" has an unsupported mode.`);
+    }
+  }
+}
+
 // Prevent text like "</script>" or "<!--" inside code from breaking the HTML tag
 function escapeInlineJs(code) {
   return code
@@ -171,6 +273,7 @@ function build() {
   const rawFactors = readUtf8('data/factors.json');
   const rawTier1 = readUtf8('data/tier1.json');
   const rawSedg = readUtf8('data/sedg.json');
+  const rawIclca = readUtf8('data/iclca2026.json');
   const engineCode = readUtf8('src/engine.js');
   const appCode = readUtf8('src/app.js');
 
@@ -199,6 +302,14 @@ function build() {
   }
   validateSedg(sedgData);
 
+  let iclcaData;
+  try {
+    iclcaData = JSON.parse(rawIclca);
+  } catch (err) {
+    throw new Error(`data/iclca2026.json is not valid JSON: ${err.message}`);
+  }
+  validateIclca(iclcaData);
+
   // Escape "<" so embedded JSON can never prematurely close the <script> tag
   // JSON.parse() automatically turns "\u003c" right back into "<" when the app runs
   const safeFactorsJson = JSON.stringify(factorSet)
@@ -210,6 +321,10 @@ function build() {
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
   const safeSedgJson = JSON.stringify(sedgData)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+  const safeIclcaJson = JSON.stringify(iclcaData)
     .replace(/</g, '\\u003c')
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
@@ -244,6 +359,9 @@ function build() {
   if (!cleanApp.includes('data/sedg.json')) {
     throw new Error('src/app.js no longer references "data/sedg.json" — update build.mjs to match.');
   }
+  if (!cleanApp.includes('data/iclca2026.json')) {
+    throw new Error('src/app.js no longer references "data/iclca2026.json" — update build.mjs to match.');
+  }
 
   // 4. Glue engine.js + app.js together with a tiny offline substitute for fetch()
   //    Using "() => { ... }" keeps variables neatly contained and out of global scope.
@@ -259,6 +377,8 @@ function build() {
     "      'data/tier1.json': 'embedded-tier1',",
     "      './data/sedg.json': 'embedded-sedg',",
     "      'data/sedg.json': 'embedded-sedg',",
+    "      './data/iclca2026.json': 'embedded-iclca2026',",
+    "      'data/iclca2026.json': 'embedded-iclca2026',",
     '    };',
     '    if (Object.hasOwn(embedded, target)) {',
     "      const raw = document.getElementById(embedded[target]).textContent;",
@@ -305,6 +425,7 @@ function build() {
     `<script id="embedded-factors" type="application/json">${safeFactorsJson}</script>`,
     `<script id="embedded-tier1" type="application/json">${safeTier1Json}</script>`,
     `<script id="embedded-sedg" type="application/json">${safeSedgJson}</script>`,
+    `<script id="embedded-iclca2026" type="application/json">${safeIclcaJson}</script>`,
     '<script>',
     escapeInlineJs(bundledJs),
     '</script>',

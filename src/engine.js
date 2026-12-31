@@ -706,3 +706,709 @@ export function sedgToCsv(report) {
 
   return rows.map((row) => row.map(csvCell).join(',')).join('\n');
 }
+
+// --- ICLCA 2026 event case study ---
+
+const ICLCA_MEAL_ORDER = {
+  lunch: ['mixed', 'vegetarian', 'vegan'],
+  gala: ['banquet', 'vegetarian', 'vegan'],
+};
+
+const ICLCA_CATEGORY_LABELS = {
+  travel: 'Travel',
+  accommodation: 'Hotel stays',
+  venue: 'Venue electricity',
+  catering: 'Food & drinks',
+  shuttle: 'Shuttle & tour buses',
+  materialsWaste: 'Materials & waste',
+};
+
+function iclcaFactor(data, key) {
+  const factor = data.factors?.[key];
+  if (!isRecord(factor) || !Number.isFinite(factor.value) || factor.value < 0) {
+    throw new Error(`ICLCA data factors.${key} is invalid`);
+  }
+  return factor;
+}
+
+function validateIclcaData(data) {
+  if (!isRecord(data)) throw new Error('ICLCA data is required');
+  if (typeof data.factorSetVersion !== 'string' || !data.factorSetVersion) {
+    throw new Error('ICLCA data is missing factorSetVersion');
+  }
+  if (!isRecord(data.event)) throw new Error('ICLCA data.event must be an object');
+  if (!Number.isInteger(data.event.coreDays) || data.event.coreDays < 1) {
+    throw new Error('ICLCA event.coreDays must be a positive integer');
+  }
+  if (!Number.isInteger(data.event.programmeDays) || data.event.programmeDays < 1) {
+    throw new Error('ICLCA event.programmeDays must be a positive integer');
+  }
+  if (!Number.isInteger(data.event.reportedParticipants) || data.event.reportedParticipants < 1) {
+    throw new Error('ICLCA event.reportedParticipants must be a positive integer');
+  }
+  if (!isRecord(data.event.mealCounts)) {
+    throw new Error('ICLCA event.mealCounts must be an object');
+  }
+  for (const key of ['lunchDays', 'galaDinners', 'coffeeBreaks']) {
+    if (!Number.isInteger(data.event.mealCounts[key]) || data.event.mealCounts[key] < 0) {
+      throw new Error(`ICLCA event.mealCounts.${key} must be a non-negative integer`);
+    }
+  }
+  if (!isRecord(data.factors)) throw new Error('ICLCA data.factors must be an object');
+  for (const key of ['grid', 'rail', 'hotel', 'coach', 'materialsWaste', 'venueBenchmark']) {
+    iclcaFactor(data, key);
+  }
+  if (!isRecord(data.factors.flights)) throw new Error('ICLCA data factors.flights is invalid');
+  for (const key of ['domestic', 'shortHaul', 'longHaul']) {
+    const factor = data.factors.flights[key];
+    if (!isRecord(factor) || !Number.isFinite(factor.value) || factor.value < 0) {
+      throw new Error(`ICLCA data factors.flights.${key} is invalid`);
+    }
+  }
+  if (!isRecord(data.factors.meals)) throw new Error('ICLCA data factors.meals is invalid');
+  for (const [service, styles] of Object.entries(ICLCA_MEAL_ORDER)) {
+    if (!isRecord(data.factors.meals[service])) {
+      throw new Error(`ICLCA data factors.meals.${service} is invalid`);
+    }
+    for (const style of styles) {
+      const factor = data.factors.meals[service][style];
+      if (!isRecord(factor) || !Number.isFinite(factor.value) || factor.value < 0) {
+        throw new Error(`ICLCA data factors.meals.${service}.${style} is invalid`);
+      }
+    }
+  }
+  const coffee = data.factors.meals.coffeeBreak;
+  if (!isRecord(coffee) || !Number.isFinite(coffee.value) || coffee.value < 0) {
+    throw new Error('ICLCA data factors.meals.coffeeBreak is invalid');
+  }
+  if (!isRecord(data.scenario) || !Array.isArray(data.scenario.travel) || data.scenario.travel.length === 0) {
+    throw new Error('ICLCA data.scenario.travel must be a non-empty array');
+  }
+  const seenZones = new Set();
+  for (const zone of data.scenario.travel) {
+    if (!isRecord(zone) || typeof zone.key !== 'string' || !zone.key) {
+      throw new Error('ICLCA data has an invalid travel zone');
+    }
+    if (seenZones.has(zone.key)) {
+      throw new Error(`ICLCA data has duplicate travel zone "${zone.key}"`);
+    }
+    seenZones.add(zone.key);
+    if (
+      !Number.isInteger(zone.defaultCount) ||
+      zone.defaultCount < 0 ||
+      !Number.isFinite(zone.roundTripKm) ||
+      zone.roundTripKm < 0 ||
+      !['air', 'rail', 'none'].includes(zone.mode) ||
+      !['domestic', 'shortHaul', 'longHaul'].includes(zone.flightClass) ||
+      typeof zone.local !== 'boolean'
+    ) {
+      throw new Error(`ICLCA data travel zone "${zone.key}" is invalid`);
+    }
+  }
+  if (!Array.isArray(data.sources) || !Array.isArray(data.facts) || !Array.isArray(data.dataGaps) || !Array.isArray(data.exclusions)) {
+    throw new Error('ICLCA data must include sources, facts, dataGaps and exclusions arrays');
+  }
+}
+
+function requireIclcaNumber(value, label, { integer = false, min = 0, max = Infinity, positive = false } = {}) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error(`${label} must be a finite number`);
+  }
+  if (integer && !Number.isInteger(value)) throw new Error(`${label} must be an integer`);
+  if (positive && value <= 0) throw new Error(`${label} must be positive`);
+  if (value < min) throw new Error(`${label} must be non-negative`);
+  if (value > max) throw new Error(`${label} must be no more than ${max}`);
+  return value;
+}
+
+function assertIclcaFinite(value, label) {
+  if (!Number.isFinite(value)) throw new Error(`${label} is not finite`);
+  return value;
+}
+
+function formatIclcaNumber(value, digits = 0) {
+  return Number(value).toLocaleString('en-US', { maximumFractionDigits: digits });
+}
+
+function normalizeIclcaTravel(inputTravel, data) {
+  if (!Array.isArray(inputTravel)) throw new Error('ICLCA input.travel must be an array');
+  const zoneDefs = new Map(data.scenario.travel.map((zone) => [zone.key, zone]));
+  const inputZones = new Map();
+  for (const zone of inputTravel) {
+    if (!isRecord(zone) || typeof zone.zone !== 'string') {
+      throw new Error('Each ICLCA travel row must have a zone key');
+    }
+    if (!zoneDefs.has(zone.zone)) throw new Error(`Unknown travel zone: "${zone.zone}"`);
+    if (inputZones.has(zone.zone)) throw new Error(`Duplicate travel zone: "${zone.zone}"`);
+    inputZones.set(zone.zone, zone);
+  }
+  for (const zone of data.scenario.travel) {
+    if (!inputZones.has(zone.key)) throw new Error(`Missing travel zone: "${zone.key}"`);
+  }
+
+  const normalized = data.scenario.travel.map((zoneDef) => {
+    const zone = inputZones.get(zoneDef.key);
+    const count = requireIclcaNumber(zone.count, `Travel count for "${zoneDef.key}"`, {
+      integer: true,
+      min: 0,
+    });
+    const roundTripKm = requireIclcaNumber(
+      zone.roundTripKm,
+      `Travel distance for "${zoneDef.key}"`,
+      { min: 0 }
+    );
+    if (!['air', 'rail', 'none'].includes(zone.mode)) {
+      throw new Error(`Invalid travel mode for "${zoneDef.key}": "${zone.mode}"`);
+    }
+    let factor = 0;
+    if (zone.mode === 'air') {
+      const flight = data.factors.flights[zoneDef.flightClass];
+      if (!isRecord(flight) || !Number.isFinite(flight.value) || flight.value < 0) {
+        throw new Error(`ICLCA data factors.flights.${zoneDef.flightClass} is invalid`);
+      }
+      factor = flight.value;
+    } else if (zone.mode === 'rail') {
+      factor = data.factors.rail.value;
+    }
+    const kg = assertIclcaFinite(
+      count * roundTripKm * factor,
+      `Travel result for "${zoneDef.key}"`
+    );
+    return {
+      zone: zoneDef.key,
+      label: zoneDef.label,
+      count,
+      roundTripKm,
+      mode: zone.mode,
+      flightClass: zoneDef.flightClass,
+      local: zoneDef.local,
+      factor,
+      kg,
+    };
+  });
+  return normalized;
+}
+
+function normalizeIclcaHotel(input, data, outOfTown) {
+  if (!isRecord(input)) throw new Error('ICLCA input.hotel must be an object');
+  const sharePct = requireIclcaNumber(input.sharePct, 'hotel.sharePct', { min: 0, max: 100 });
+  const nights = requireIclcaNumber(input.nights, 'hotel.nights', { min: 0 });
+  const guestsPerRoom = requireIclcaNumber(input.guestsPerRoom, 'hotel.guestsPerRoom', {
+    min: 0,
+    positive: true,
+  });
+  const roomNights = assertIclcaFinite(
+    (outOfTown * sharePct * nights) / (100 * guestsPerRoom),
+    'Hotel room-nights'
+  );
+  const factor = data.factors.hotel.value;
+  const kg = assertIclcaFinite(roomNights * factor, 'Hotel result');
+  return {
+    sharePct,
+    nights,
+    guestsPerRoom,
+    outOfTown,
+    roomNights,
+    factorKgPerRoomNight: factor,
+    kg,
+  };
+}
+
+function normalizeIclcaVenue(input, data, participants) {
+  if (!isRecord(input)) throw new Error('ICLCA input.venue must be an object');
+  let actualKwh = null;
+  if (input.actualKwh !== null && input.actualKwh !== undefined) {
+    actualKwh = requireIclcaNumber(input.actualKwh, 'venue.actualKwh', { min: 0 });
+  }
+  const benchmarkKwhPerAttendeeDay = data.factors.venueBenchmark.value;
+  const coreDays = data.event.coreDays;
+  const kwh = assertIclcaFinite(
+    actualKwh === null
+      ? participants * coreDays * benchmarkKwhPerAttendeeDay
+      : actualKwh,
+    'Venue electricity'
+  );
+  const factor = data.factors.grid.value;
+  const kg = assertIclcaFinite(kwh * factor, 'Venue electricity result');
+  return {
+    actualKwh,
+    benchmarkKwhPerAttendeeDay,
+    kwh,
+    source: actualKwh === null ? 'estimated' : 'actual',
+    factorKgPerKwh: factor,
+    kg,
+  };
+}
+
+function normalizeIclcaMeals(input, data, participants) {
+  if (!isRecord(input)) throw new Error('ICLCA input.meals must be an object');
+  const lunchTable = data.factors.meals.lunch;
+  const galaTable = data.factors.meals.gala;
+  if (typeof input.lunchStyle !== 'string' || !Object.hasOwn(lunchTable, input.lunchStyle)) {
+    throw new Error(`Unknown lunch style: "${input.lunchStyle}"`);
+  }
+  if (typeof input.galaStyle !== 'string' || !Object.hasOwn(galaTable, input.galaStyle)) {
+    throw new Error(`Unknown gala dinner style: "${input.galaStyle}"`);
+  }
+  const { lunchDays, galaDinners, coffeeBreaks } = data.event.mealCounts;
+  const lunchMeals = participants * lunchDays;
+  const galaMeals = participants * galaDinners;
+  const coffeeServings = participants * coffeeBreaks;
+  const lunchKg = assertIclcaFinite(lunchMeals * lunchTable[input.lunchStyle].value, 'Lunch result');
+  const galaKg = assertIclcaFinite(galaMeals * galaTable[input.galaStyle].value, 'Gala dinner result');
+  const coffeeKg = assertIclcaFinite(
+    coffeeServings * data.factors.meals.coffeeBreak.value,
+    'Coffee-break result'
+  );
+  return {
+    lunchStyle: input.lunchStyle,
+    galaStyle: input.galaStyle,
+    lunchMeals,
+    galaMeals,
+    coffeeBreaks: coffeeServings,
+    lunchKg,
+    galaKg,
+    coffeeKg,
+    kg: assertIclcaFinite(lunchKg + galaKg + coffeeKg, 'Catering result'),
+  };
+}
+
+function normalizeIclcaShuttle(input, data) {
+  if (!isRecord(input)) throw new Error('ICLCA input.shuttle must be an object');
+  const busKm = requireIclcaNumber(input.busKm, 'shuttle.busKm', { min: 0 });
+  const passengersPerCoach = requireIclcaNumber(
+    input.passengersPerCoach,
+    'shuttle.passengersPerCoach',
+    { min: 0, positive: true }
+  );
+  const passengerKm = assertIclcaFinite(busKm * passengersPerCoach, 'Shuttle passenger-km');
+  const factor = data.factors.coach.value;
+  const kg = assertIclcaFinite(passengerKm * factor, 'Shuttle result');
+  return {
+    busKm,
+    passengersPerCoach,
+    passengerKm,
+    factorKgPerPassengerKm: factor,
+    kg,
+  };
+}
+
+function normalizeIclcaMaterialsWaste(input, participants) {
+  if (!isRecord(input)) throw new Error('ICLCA input.materialsWaste must be an object');
+  const perAttendeeKgCO2e = requireIclcaNumber(
+    input.perAttendeeKgCO2e,
+    'materialsWaste.perAttendeeKgCO2e',
+    { min: 0 }
+  );
+  const kg = assertIclcaFinite(participants * perAttendeeKgCO2e, 'Materials and waste result');
+  return { perAttendeeKgCO2e, participants, kg };
+}
+
+export function defaultIclca2026Input(data) {
+  validateIclcaData(data);
+  return {
+    travel: data.scenario.travel.map((zone) => ({
+      zone: zone.key,
+      count: zone.defaultCount,
+      roundTripKm: zone.roundTripKm,
+      mode: zone.mode,
+    })),
+    hotel: {
+      sharePct: data.scenario.hotel.sharePct,
+      nights: data.scenario.hotel.nights,
+      guestsPerRoom: data.scenario.hotel.guestsPerRoom,
+    },
+    venue: { actualKwh: data.scenario.venue?.actualKwh ?? null },
+    meals: {
+      lunchStyle: data.scenario.meals.lunchStyle,
+      galaStyle: data.scenario.meals.galaStyle,
+    },
+    shuttle: {
+      busKm: data.scenario.shuttle.busKm,
+      passengersPerCoach: data.scenario.shuttle.passengersPerCoach,
+    },
+    materialsWaste: {
+      perAttendeeKgCO2e: data.scenario.materialsWaste.perAttendeeKgCO2e,
+    },
+  };
+}
+
+export function calculateIclca2026(input, data) {
+  validateIclcaData(data);
+  if (!isRecord(input)) throw new Error('An ICLCA input object is required');
+
+  const travel = normalizeIclcaTravel(input.travel, data);
+  const participants = travel.reduce((sum, zone) => sum + zone.count, 0);
+  if (participants <= 0) throw new Error('At least one participant is required');
+  const localParticipants = travel
+    .filter((zone) => zone.local)
+    .reduce((sum, zone) => sum + zone.count, 0);
+  const outOfTownParticipants = participants - localParticipants;
+  const travelKg = assertIclcaFinite(
+    travel.reduce((sum, zone) => sum + zone.kg, 0),
+    'Total travel result'
+  );
+
+  const hotel = normalizeIclcaHotel(input.hotel, data, outOfTownParticipants);
+  const venue = normalizeIclcaVenue(input.venue, data, participants);
+  const catering = normalizeIclcaMeals(input.meals, data, participants);
+  const shuttle = normalizeIclcaShuttle(input.shuttle, data);
+  const materialsWaste = normalizeIclcaMaterialsWaste(input.materialsWaste, participants);
+
+  const rawCategories = {
+    travel: travelKg,
+    accommodation: hotel.kg,
+    venue: venue.kg,
+    catering: catering.kg,
+    shuttle: shuttle.kg,
+    materialsWaste: materialsWaste.kg,
+  };
+  const totalKgCO2e = assertIclcaFinite(
+    Object.values(rawCategories).reduce((sum, value) => sum + value, 0),
+    'Total ICLCA footprint'
+  );
+  if (!Number.isFinite(totalKgCO2e)) throw new Error('Total ICLCA footprint is not finite');
+
+  const byCategory = {};
+  for (const [key, kg] of Object.entries(rawCategories)) {
+    byCategory[key] = {
+      label: ICLCA_CATEGORY_LABELS[key],
+      kg: round(kg, 10),
+      tonnes: round(kg / 1000, 10),
+      sharePct: totalKgCO2e > 0 ? round((kg / totalKgCO2e) * 100, 4) : 0,
+    };
+  }
+
+  const actions = [];
+  const pushAction = (id, category, title, detail, savingRaw) => {
+    if (!Number.isFinite(savingRaw)) throw new Error(`Action saving for "${id}" is not finite`);
+    if (savingRaw <= 0) return;
+    const savingKg = round(savingRaw, 10);
+    actions.push({
+      id,
+      category,
+      title,
+      detail,
+      savingKg,
+      savingTonnes: round(savingRaw / 1000, 10),
+      tier: savingKg >= 500 ? 'major' : 'quick',
+    });
+  };
+
+  if (hotel.guestsPerRoom < 2 && hotel.kg > 0) {
+    const targetRoomNights =
+      (outOfTownParticipants * hotel.sharePct * hotel.nights) / (100 * 2);
+    const savingKg = (hotel.roomNights - targetRoomNights) * hotel.factorKgPerRoomNight;
+    pushAction(
+      'hotel-double',
+      'accommodation',
+      'Book twin rooms for out-of-town guests',
+      `Assumes 2 guests per room instead of ${formatIclcaNumber(hotel.guestsPerRoom, 2)}; room-nights fall from ${formatIclcaNumber(hotel.roomNights, 1)} to ${formatIclcaNumber(targetRoomNights, 1)}.`,
+      savingKg
+    );
+  }
+
+  const chinaZone = travel.find((zone) => zone.zone === 'china');
+  if (chinaZone && chinaZone.mode === 'air' && chinaZone.count > 0) {
+    const railFactor = data.factors.rail.value;
+    const savingKg =
+      0.25 *
+      chinaZone.count *
+      chinaZone.roundTripKm *
+      (data.factors.flights.domestic.value - railFactor);
+    pushAction(
+      'china-rail',
+      'travel',
+      'Shift 25% of China-domestic trips to rail',
+      `Moves 25% of the ${formatIclcaNumber(chinaZone.count)} China-domestic attendees from air to rail on a ${formatIclcaNumber(chinaZone.roundTripKm)} km round trip.`,
+      savingKg
+    );
+  }
+
+  const longHaulAirKg = travel
+    .filter((zone) => zone.flightClass === 'longHaul' && zone.mode === 'air')
+    .reduce((sum, zone) => sum + zone.kg, 0);
+  pushAction(
+    'long-haul-virtual',
+    'travel',
+    'Move 10% of long-haul attendees online (future edition)',
+    'A future hybrid edition could keep 10% of long-haul participants remote; this is measured against the current long-haul air emissions.',
+    longHaulAirKg * 0.1
+  );
+
+  const lunchCurrent = data.factors.meals.lunch[input.meals.lunchStyle].value;
+  const lunchIndex = ICLCA_MEAL_ORDER.lunch.indexOf(input.meals.lunchStyle);
+  const lunchNext =
+    lunchIndex >= 0 && lunchIndex < ICLCA_MEAL_ORDER.lunch.length - 1
+      ? data.factors.meals.lunch[ICLCA_MEAL_ORDER.lunch[lunchIndex + 1]].value
+      : null;
+  const galaCurrent = data.factors.meals.gala[input.meals.galaStyle].value;
+  const galaIndex = ICLCA_MEAL_ORDER.gala.indexOf(input.meals.galaStyle);
+  const galaNext =
+    galaIndex >= 0 && galaIndex < ICLCA_MEAL_ORDER.gala.length - 1
+      ? data.factors.meals.gala[ICLCA_MEAL_ORDER.gala[galaIndex + 1]].value
+      : null;
+  const lunchSaving = lunchNext === null ? 0 : catering.lunchMeals * (lunchCurrent - lunchNext);
+  const galaSaving = galaNext === null ? 0 : catering.galaMeals * (galaCurrent - galaNext);
+  const mealTargets = [];
+  const mealMoves = [];
+  if (lunchSaving > 0) {
+    mealTargets.push('lunches');
+    mealMoves.push('the 2 lunches');
+  }
+  if (galaSaving > 0) {
+    mealTargets.push('gala dinner');
+    mealMoves.push('the gala dinner');
+  }
+  pushAction(
+    'catering-plant-forward',
+    'catering',
+    `Make ${mealTargets.join(' and ')} plant-forward`,
+    `Move ${mealMoves.join(' and ')} to the next lower-impact menu option (${galaSaving > 0 ? 'vegetarian or vegan mains' : 'vegan mains'}).`,
+    lunchSaving + galaSaving
+  );
+
+  pushAction(
+    'materials-half',
+    'materialsWaste',
+    'Halve conference materials and waste',
+    `Assumes a digital programme, less swag and less waste; halves the ${formatIclcaNumber(materialsWaste.perAttendeeKgCO2e, 2)} kgCO2e/person benchmark.`,
+    materialsWaste.kg * 0.5
+  );
+  pushAction(
+    'venue-cut-20',
+    'venue',
+    'Cut venue electricity by 20%',
+    `Assumes efficient lighting, AC set-points and AV standby; based on ${formatIclcaNumber(venue.kwh)} kWh.`,
+    venue.kg * 0.2
+  );
+  pushAction(
+    'shuttle-cut-20',
+    'shuttle',
+    'Consolidate shuttle and tour routes by 20%',
+    `Assumes fewer or fuller coaches based on ${formatIclcaNumber(shuttle.busKm)} coach-km.`,
+    shuttle.kg * 0.2
+  );
+  actions.sort((a, b) => b.savingKg - a.savingKg);
+
+  const participantLabel = `${participants} participant${participants === 1 ? '' : 's'}`;
+  const assumptions = [
+    {
+      label: 'Participants in scenario',
+      value: `${participants} participants`,
+      note: `${data.event.participantNote}`,
+    },
+    {
+      label: 'Origin mix',
+      value: travel
+        .map((zone) => `${zone.label}: ${zone.count}`)
+        .join('; '),
+      note: 'Assumed scenario, not registration data. Replace with actual country counts and travel modes.',
+    },
+    {
+      label: 'Hotel stays',
+      value: `${outOfTownParticipants} out-of-town guests; ${hotel.sharePct}% stay in hotels; ${hotel.nights} nights; ${hotel.guestsPerRoom} guests/room → ${formatIclcaNumber(hotel.roomNights, 1)} room-nights`,
+      note: 'Assumes all out-of-town participants stay in hotels and Shanghai-local participants do not.',
+    },
+    {
+      label: 'Venue electricity',
+      value:
+        venue.source === 'actual'
+          ? `Actual input: ${formatIclcaNumber(venue.kwh, 1)} kWh`
+          : `Estimated ${formatIclcaNumber(venue.kwh, 1)} kWh (${venue.benchmarkKwhPerAttendeeDay} kWh × ${participants} attendees × ${data.event.coreDays} core days)`,
+      note: 'No metered venue electricity was available; the benchmark is from a comparable academic conference.',
+    },
+    {
+      label: 'Meals',
+      value: `${catering.lunchMeals} lunches (${input.meals.lunchStyle}), ${catering.galaMeals} gala dinners (${input.meals.galaStyle}), ${catering.coffeeBreaks} coffee-break servings`,
+      note: 'Assumes all participants attended each listed meal; hotel breakfasts are excluded.',
+    },
+    {
+      label: 'Shuttle and tour coaches',
+      value: `${shuttle.busKm} coach-km; ${shuttle.passengersPerCoach} passengers/coach → ${formatIclcaNumber(shuttle.passengerKm)} passenger-km`,
+      note: 'Approximation from published hotel and tour shuttle loops; exact routes and loads are unknown.',
+    },
+    {
+      label: 'Materials and waste',
+      value: `${materialsWaste.perAttendeeKgCO2e} kgCO2e/person × ${participantLabel} = ${formatIclcaNumber(materialsWaste.kg, 1)} kgCO2e`,
+      note: 'Comparable-conference benchmark: 0.3 printing/paper + 2.3 swag + 0.5 waste; no ICLCA-specific data.',
+    },
+    {
+      label: 'Flight factors',
+      value: 'DEFRA 2025 economy factors with radiative forcing',
+      note: 'Radiative forcing captures non-CO2 high-altitude effects; no cabin-class data were available.',
+    },
+  ];
+
+  return {
+    schemaVersion: '1.0',
+    mode: 'iclca2026',
+    status: data.status ?? 'ASSUMPTION-BASED-SCREENING',
+    calculatedAt: new Date().toISOString(),
+    factorSetVersion: data.factorSetVersion,
+    event: { ...data.event },
+    methodology: data.methodology,
+    participants: {
+      total: participants,
+      local: localParticipants,
+      outOfTown: outOfTownParticipants,
+    },
+    inputs: {
+      travel: travel.map(({ zone, count, roundTripKm, mode }) => ({ zone, count, roundTripKm, mode })),
+      hotel: {
+        sharePct: hotel.sharePct,
+        nights: hotel.nights,
+        guestsPerRoom: hotel.guestsPerRoom,
+      },
+      venue: { actualKwh: venue.actualKwh },
+      meals: { lunchStyle: input.meals.lunchStyle, galaStyle: input.meals.galaStyle },
+      shuttle: {
+        busKm: shuttle.busKm,
+        passengersPerCoach: shuttle.passengersPerCoach,
+      },
+      materialsWaste: { perAttendeeKgCO2e: materialsWaste.perAttendeeKgCO2e },
+    },
+    results: {
+      totalKgCO2e: round(totalKgCO2e, 10),
+      totalTonnesCO2e: round(totalKgCO2e / 1000, 10),
+      perAttendeeKgCO2e: round(totalKgCO2e / participants, 10),
+      perAttendeeCoreDayKgCO2e: round(
+        totalKgCO2e / (participants * data.event.coreDays),
+        10
+      ),
+      coreDays: data.event.coreDays,
+      byCategory,
+      byScope: {
+        scope1KgCO2e: 0,
+        scope2KgCO2e: round(venue.kg, 10),
+        scope3KgCO2e: round(totalKgCO2e - venue.kg, 10),
+      },
+      travel: {
+        totalKg: round(travelKg, 10),
+        totalPassengerKm: travel.reduce((sum, zone) => sum + zone.count * zone.roundTripKm, 0),
+        byZone: travel.map((zone) => ({
+          key: zone.zone,
+          label: zone.label,
+          count: zone.count,
+          roundTripKm: zone.roundTripKm,
+          mode: zone.mode,
+          flightClass: zone.flightClass,
+          factor: zone.factor,
+          kg: round(zone.kg, 10),
+        })),
+      },
+      accommodation: {
+        roomNights: round(hotel.roomNights, 6),
+        factorKgPerRoomNight: hotel.factorKgPerRoomNight,
+        kg: round(hotel.kg, 10),
+      },
+      venue: {
+        kwh: round(venue.kwh, 6),
+        source: venue.source,
+        actualKwh: venue.actualKwh,
+        benchmarkKwhPerAttendeeDay: venue.benchmarkKwhPerAttendeeDay,
+        factorKgPerKwh: venue.factorKgPerKwh,
+        kg: round(venue.kg, 10),
+      },
+      catering: {
+        lunchStyle: input.meals.lunchStyle,
+        galaStyle: input.meals.galaStyle,
+        lunchMeals: catering.lunchMeals,
+        galaMeals: catering.galaMeals,
+        coffeeBreaks: catering.coffeeBreaks,
+        lunchKg: round(catering.lunchKg, 10),
+        galaKg: round(catering.galaKg, 10),
+        coffeeKg: round(catering.coffeeKg, 10),
+        kg: round(catering.kg, 10),
+      },
+      shuttle: {
+        busKm: shuttle.busKm,
+        passengersPerCoach: shuttle.passengersPerCoach,
+        passengerKm: shuttle.passengerKm,
+        factorKgPerPassengerKm: shuttle.factorKgPerPassengerKm,
+        kg: round(shuttle.kg, 10),
+      },
+      materialsWaste: {
+        perAttendeeKgCO2e: materialsWaste.perAttendeeKgCO2e,
+        participants: materialsWaste.participants,
+        kg: round(materialsWaste.kg, 10),
+      },
+    },
+    actions,
+    assumptions,
+    facts: data.facts.map((fact) => ({ ...fact, sourceIds: [...fact.sourceIds] })),
+    sources: data.sources.map((source) => ({ ...source })),
+    dataGaps: [...data.dataGaps],
+    exclusions: [...data.exclusions],
+  };
+}
+
+export function iclca2026ToCsv(report) {
+  if (!report || report.mode !== 'iclca2026' || !report.results) {
+    throw new Error('An ICLCA 2026 report is required');
+  }
+  const rows = [['Section', 'Metric', 'Value', 'Unit', 'Details']];
+  const r = report.results;
+  const categoryEntries = Object.entries(r.byCategory);
+
+  rows.push(
+    ['Summary', 'Total footprint', r.totalTonnesCO2e, 'tCO2e', `Assumption-based screening estimate for ${report.event.shortName}`],
+    ['Summary', 'Per attendee', r.perAttendeeKgCO2e, 'kgCO2e', `${report.participants.total} participants`],
+    ['Summary', 'Per attendee per core conference day', r.perAttendeeCoreDayKgCO2e, 'kgCO2e', `${report.event.coreDays} core conference days`],
+    ['Summary', 'Participants', report.participants.total, 'people', `${report.participants.local} local; ${report.participants.outOfTown} out-of-town`],
+    ['Scope', 'Scope 2 - purchased venue electricity', round(r.byScope.scope2KgCO2e / 1000, 10), 'tCO2e', 'Location-based Shanghai grid factor'],
+    ['Scope', 'Scope 3 - travel, stay, catering, shuttle and materials/waste', round(r.byScope.scope3KgCO2e / 1000, 10), 'tCO2e', 'Event-attributable screening boundary']
+  );
+  for (const [, category] of categoryEntries) {
+    rows.push([
+      'Category',
+      category.label,
+      category.tonnes,
+      'tCO2e',
+      `${category.sharePct}% of total`,
+    ]);
+  }
+  for (const zone of r.travel.byZone) {
+    rows.push([
+      'Travel zone',
+      zone.label,
+      round(zone.kg / 1000, 10),
+      'tCO2e',
+      `${zone.count} people; ${zone.mode}; ${zone.roundTripKm} km round trip`,
+    ]);
+  }
+  rows.push(
+    ['Detail', 'Hotel room-nights', r.accommodation.roomNights, 'room-nights', `${r.accommodation.factorKgPerRoomNight} kgCO2e per room-night`],
+    ['Detail', 'Venue electricity', r.venue.kwh, 'kWh', r.venue.source === 'actual' ? 'Actual input' : 'Estimated using benchmark'],
+    ['Detail', 'Shuttle and tour passenger-km', r.shuttle.passengerKm, 'passenger-km', `${r.shuttle.factorKgPerPassengerKm} kgCO2e per passenger-km`],
+    ['Detail', 'Lunches served', r.catering.lunchMeals, 'meals', `${r.catering.lunchStyle} style`],
+    ['Detail', 'Gala dinners served', r.catering.galaMeals, 'meals', `${r.catering.galaStyle} style`],
+    ['Detail', 'Coffee-break servings', r.catering.coffeeBreaks, 'servings', '4 coffee/tea breaks']
+  );
+  for (const action of report.actions) {
+    rows.push(['Action', action.title, action.savingTonnes, 'tCO2e', action.detail]);
+  }
+  for (const assumption of report.assumptions) {
+    rows.push(['Assumption', assumption.label, assumption.value, '', assumption.note]);
+  }
+  for (const fact of report.facts) {
+    rows.push(['Known fact', fact.label, fact.value, '', fact.sourceIds.join(', ')]);
+  }
+  for (const gap of report.dataGaps) {
+    rows.push(['Data gap', gap, '', '', '']);
+  }
+  for (const exclusion of report.exclusions) {
+    rows.push(['Not included', exclusion, '', '', '']);
+  }
+  rows.push(['Methodology', 'Method and boundary', report.methodology, '', '']);
+  for (const source of report.sources) {
+    rows.push([
+      'Source',
+      source.title,
+      source.url,
+      '',
+      `${source.publisher ?? ''}${source.note ? ` — ${source.note}` : ''}`,
+    ]);
+  }
+  return rows.map((row) => row.map(csvCell).join(',')).join('\n');
+}

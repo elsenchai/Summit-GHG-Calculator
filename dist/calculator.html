@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Summit GHG Calculator (v2.1)</title>
+  <title>Summit GHG Calculator — ICLCA 2026</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -89,7 +89,7 @@
     th.num, td.num { text-align: right; }
     [hidden] { display: none !important; }
     .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
-    .tab-btn { flex: 1 1 220px; font-weight: 600; }
+    .tab-btn { flex: 1 1 150px; font-weight: 600; font-size: 0.9rem; }
     .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin: 0.75rem 0; }
     fieldset legend { font-size: 0.85rem; font-weight: 600; padding: 0 0.3rem; }
@@ -130,20 +130,77 @@
     .chart-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
     .legend-swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 2px; }
     .chart-empty { color: var(--muted); font-size: 0.88rem; padding: 0.75rem 0; margin: 0; }
+    .page-subtitle { margin: -0.85rem 0 1rem; color: var(--muted); font-size: 0.95rem; }
+    .status-badge { display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em; border-radius: 999px; padding: 0.15rem 0.5rem; white-space: nowrap; }
+    .status-badge.known { background: #dcfce7; color: #166534; }
+    .status-badge.assumed { background: #fef3c7; color: #92400e; }
+    .status-badge.screening { background: #e0f2fe; color: #075985; }
+    .iclca-hero { border-left: 4px solid var(--accent); }
+    .iclca-hero h2 { margin-bottom: 0.2rem; }
+    .iclca-case-line { font-weight: 600; color: #334155; margin: 0.2rem 0 0.5rem; }
+    .iclca-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.6rem; margin: 0.75rem 0; }
+    .iclca-fact { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 0.55rem 0.65rem; }
+    .iclca-fact small { display: block; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.12rem; }
+    .iclca-fact strong { display: block; font-size: 0.87rem; line-height: 1.35; }
+    .iclca-section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem 0.75rem; flex-wrap: wrap; }
+    .iclca-section-head h3 { margin-bottom: 0.2rem; }
+    .iclca-section-head .status-badge { margin-top: 0.15rem; }
+    .iclca-travel-columns, .iclca-travel-row { display: grid; grid-template-columns: minmax(175px, 1.6fr) minmax(80px, 0.65fr) minmax(105px, 0.85fr) minmax(110px, 1fr); gap: 0.5rem; align-items: end; }
+    .iclca-travel-columns { font-size: 0.76rem; font-weight: 600; color: var(--muted); padding: 0.1rem 0 0.25rem; }
+    .iclca-travel-row { margin-bottom: 0.45rem; }
+    .iclca-travel-zone { font-size: 0.88rem; font-weight: 600; padding-bottom: 0.5rem; line-height: 1.25; }
+    .iclca-travel-zone small { display: block; color: var(--muted); font-size: 0.74rem; font-weight: 400; margin-top: 0.1rem; }
+    .iclca-travel-field { font-size: 0.8rem; font-weight: 600; gap: 0.2rem; }
+    .iclca-travel-field-label { display: none; color: var(--muted); font-size: 0.74rem; }
+    .iclca-travel-row input, .iclca-travel-row select { width: 100%; min-width: 0; padding: 0.42rem 0.48rem; font-size: 0.84rem; }
+    .iclca-summary { font-size: 0.82rem; color: var(--muted); margin: 0.35rem 0 0; }
+    .iclca-quickfacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.55rem; margin: 0.65rem 0; }
+    .iclca-quickfact { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 0.55rem 0.65rem; font-size: 0.84rem; }
+    .iclca-quickfact strong { display: block; margin-bottom: 0.15rem; }
+    .iclca-action-list { display: grid; gap: 0.55rem; margin-top: 0.5rem; }
+    .action-item { border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 0.75rem; display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; align-items: start; }
+    .action-item h4 { margin: 0; font-size: 0.93rem; }
+    .action-item p { margin: 0.22rem 0 0; font-size: 0.82rem; color: var(--muted); }
+    .action-saving { color: var(--accent); font-weight: 800; font-size: 0.93rem; white-space: nowrap; text-align: right; }
+    .action-saving small { display: block; color: var(--muted); font-size: 0.7rem; font-weight: 600; }
+    .action-tier { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 0.8rem 0 0.1rem; }
+    .iclca-list { margin: 0.35rem 0 0; padding-left: 1.15rem; font-size: 0.86rem; }
+    .iclca-list li { margin-bottom: 0.28rem; }
+    .iclca-list.source-list { padding-left: 1.3rem; }
+    .iclca-list.source-list li { margin-bottom: 0.45rem; overflow-wrap: anywhere; }
+    .iclca-source-title { font-weight: 600; }
+    .iclca-source-url { color: var(--muted); word-break: break-word; }
+    .iclca-source-meta { color: var(--muted); font-size: 0.8rem; }
+    .iclca-callout { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-top: 0.5rem; }
+    .iclca-callout > div { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem 0.7rem; }
+    .iclca-callout h4 { margin: 0 0 0.25rem; font-size: 0.85rem; }
+    .iclca-report .stat strong { display: block; font-size: 1.3rem; }
+    .iclca-report .chart-box { margin-top: 0.15rem; }
 
     @media (max-width: 700px) {
       .sedg-columns { display: none; }
       .sedg-row { grid-template-columns: 1fr 1fr; padding: 0.65rem; border: 1px solid var(--border); border-radius: 6px; background: #f8fafc; }
       .sedg-field-label { display: block; }
       .sedg-row .sedg-remove-btn { align-self: end; }
+      .iclca-travel-columns { display: none; }
+      .iclca-travel-row { grid-template-columns: 1fr 1fr; padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px; background: #f8fafc; }
+      .iclca-travel-zone { grid-column: 1 / -1; padding-bottom: 0; }
+      .iclca-travel-field-label { display: block; }
+      .iclca-travel-row > .iclca-travel-field:last-child { grid-column: 1 / -1; }
+      .iclca-callout { grid-template-columns: 1fr; }
     }
 
     @media print {
       body { background: #fff; margin: 0; max-width: none; }
-      header, #input-card, #tier1-card, #sedg-card, .tabs, .no-print, #error-banner { display: none !important; }
+      header, #input-card, #tier1-card, #sedg-card, #iclca-card, .tabs, .no-print, #error-banner { display: none !important; }
       .card { border: none; padding: 0; }
       .chart-box, .table-scroll { overflow: visible; }
       .sedg-report .stat, .sedg-report .sedg-chart-block, .sedg-report .sedg-summary-block { break-inside: avoid; }
+      .iclca-report .iclca-chart-block { break-inside: avoid; }
+      .iclca-report h3, .iclca-report .action-tier { break-after: avoid; page-break-after: avoid; }
+      .iclca-report .stat, .iclca-report .action-wrap, .iclca-report .action-item, .iclca-report .iclca-fact, .iclca-report .source-list li { break-inside: avoid; page-break-inside: avoid; }
+      .iclca-callout { display: block; }
+      .iclca-callout > div { break-inside: avoid; page-break-inside: avoid; margin-bottom: 0.65rem; }
       .legend-swatch { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
@@ -151,19 +208,311 @@
 <body>
   <header>
     <h1>Summit GHG Calculator</h1>
-    <span class="badge">v2.1</span>
+    <p class="page-subtitle">ICLCA 2026 event carbon case study · SEDG Scope 1 &amp; 2 · generic event tools</p>
+    <span class="badge">v2.2</span>
     <span id="factor-badge" class="badge">Loading emission factors...</span>
   </header>
 
   <div class="tabs">
-    <button type="button" id="tab-tier1" class="tab-btn active" aria-pressed="true">Tier 1 · Quick Screening</button>
+    <button type="button" id="tab-iclca" class="tab-btn active" aria-pressed="true">ICLCA 2026</button>
+    <button type="button" id="tab-tier1" class="tab-btn" aria-pressed="false">Tier 1 · Quick</button>
     <button type="button" id="tab-tier2" class="tab-btn" aria-pressed="false">Tier 2 · Detailed</button>
-    <button type="button" id="tab-sedg" class="tab-btn" aria-pressed="false">SEDG · Scope 1 &amp; 2</button>
+    <button type="button" id="tab-sedg" class="tab-btn" aria-pressed="false">SEDG · SME</button>
   </div>
 
   <div id="error-banner" class="error" role="alert" hidden></div>
 
-  <section id="tier1-card" class="card">
+  <div id="iclca-card">
+    <form id="iclca-form">
+      <section class="card iclca-hero">
+        <div class="badge-row">
+          <span class="status-badge known">Known event facts</span>
+          <span class="status-badge assumed">Editable assumptions</span>
+          <span class="status-badge screening">Screening estimate — not measured</span>
+        </div>
+        <h2>ICLCA 2026 Event Carbon Snapshot</h2>
+        <p class="iclca-case-line" id="iclca-event-line"></p>
+        <p class="subtle">
+          A transparent screening estimate for the 12th International Conference on Low Carbon
+          Asia. The public event facts are pre-filled; because no granular dataset is available
+          yet, the activity numbers below are editable assumptions.
+        </p>
+        <div id="iclca-event-facts" class="iclca-facts"></div>
+        <p class="sedg-note">
+          <strong>No granular dataset yet.</strong> You can accept the baseline assumptions and
+          click Calculate immediately. Replace them with actual registration, hotel, venue or
+          survey data as it becomes available; every assumption is labelled in the report.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="iclca-section-head">
+          <h3>1. Travel to Shanghai</h3>
+          <span class="status-badge assumed">Editable assumption</span>
+        </div>
+        <p class="subtle">
+          The 24-country participation is a known event fact. We do not know the split by
+          country yet, so this groups delegates into six origin zones. Change the people,
+          round-trip distance or travel mode as better data arrives.
+        </p>
+        <div class="iclca-travel-columns" aria-hidden="true">
+          <span>Origin group</span>
+          <span>People</span>
+          <span>Round-trip km</span>
+          <span>How they travel</span>
+        </div>
+        <div id="iclca-travel-rows"></div>
+        <p id="iclca-participant-summary" class="iclca-summary"></p>
+        <p class="subtle">
+          The baseline assumes mostly host-country and regional attendance. Replace these
+          counts first when actual registration data is available — travel is the largest
+          source of uncertainty.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="iclca-section-head">
+          <h3>2. Hotel stays</h3>
+          <span class="status-badge assumed">Editable assumption</span>
+        </div>
+        <p class="subtle">
+          Only participants from outside Shanghai are assumed to stay in a hotel. The
+          programme runs from 19 to 22 October, so the baseline assumes 3 nights and one guest
+          per room.
+        </p>
+        <div class="grid-3">
+          <label>
+            Share of out-of-town guests in a hotel (%)
+            <input id="iclca-hotel-share" type="number" min="0" max="100" step="any" inputmode="decimal">
+          </label>
+          <label>
+            Average nights per hotel guest
+            <input id="iclca-hotel-nights" type="number" min="0" step="any" inputmode="decimal">
+          </label>
+          <label>
+            Guests per room
+            <input id="iclca-hotel-room-sharing" type="number" min="0.1" step="0.1" inputmode="decimal">
+          </label>
+        </div>
+        <p id="iclca-hotel-summary" class="iclca-summary"></p>
+      </section>
+
+      <section class="card">
+        <div class="iclca-section-head">
+          <h3>3. Venue electricity</h3>
+          <span class="status-badge assumed">Editable assumption</span>
+        </div>
+        <p class="subtle">
+          The main conference used the School of Environmental Science and Engineering at SJTU
+          on 20–21 October. There is no metered venue energy data yet, so we estimate
+          3.03 kWh per attendee per core day from a comparable academic conference.
+        </p>
+        <div class="grid-3">
+          <label>
+            Actual venue electricity (kWh) — optional
+            <input id="iclca-venue-kwh" type="number" min="0" step="any" inputmode="decimal" placeholder="Leave blank to use the estimate">
+          </label>
+        </div>
+        <p id="iclca-venue-summary" class="iclca-summary"></p>
+      </section>
+
+      <section class="card">
+        <div class="iclca-section-head">
+          <h3>4. Food and drinks</h3>
+          <span class="status-badge assumed">Editable assumption</span>
+        </div>
+        <p class="subtle">
+          The programme lists 2 lunches, 1 gala dinner and 4 coffee/tea breaks. All participants
+          are assumed to attend each. Choose the closest menu style; the baseline uses mixed
+          catering for lunches and a banquet for the gala.
+        </p>
+        <div class="grid-3">
+          <label>
+            Lunch style
+            <select id="iclca-lunch-style"></select>
+          </label>
+          <label>
+            Gala dinner style
+            <select id="iclca-gala-style"></select>
+          </label>
+        </div>
+        <p id="iclca-meal-summary" class="iclca-summary"></p>
+      </section>
+
+      <section class="card">
+        <div class="iclca-section-head">
+          <h3>5. Shuttle and tour buses</h3>
+          <span class="status-badge assumed">Editable assumption</span>
+        </div>
+        <p class="subtle">
+          The published shuttle loops cover the hotel-to-venue trips, the campus tour and the
+          technical tour. We approximate 160 coach-km and 30 passengers per coach; replace
+          these if exact route or passenger data becomes available.
+        </p>
+        <div class="grid-3">
+          <label>
+            Shuttle and tour coach distance (km)
+            <input id="iclca-shuttle-km" type="number" min="0" step="any" inputmode="decimal">
+          </label>
+          <label>
+            Average passengers per coach
+            <input id="iclca-shuttle-occupancy" type="number" min="1" step="any" inputmode="decimal">
+          </label>
+        </div>
+        <p id="iclca-shuttle-summary" class="iclca-summary"></p>
+      </section>
+
+      <section class="card">
+        <div class="iclca-section-head">
+          <h3>6. Conference materials and waste</h3>
+          <span class="status-badge assumed">Editable assumption</span>
+        </div>
+        <p class="subtle">
+          No material or waste data is available for ICLCA yet. We use a benchmark from a
+          comparable 2025 academic conference: 3.1 kgCO2e per person, covering printing/paper,
+          attendee swag and waste. Set this to 0 if you want to exclude it.
+        </p>
+        <div class="grid-3">
+          <label>
+            Materials &amp; waste (kgCO2e per attendee)
+            <input id="iclca-materials-per-attendee" type="number" min="0" step="any" inputmode="decimal">
+          </label>
+        </div>
+        <p id="iclca-materials-summary" class="iclca-summary"></p>
+      </section>
+
+      <div class="card">
+        <div class="sedg-form-footer">
+          <button type="submit" id="iclca-calculate-btn" class="primary">Calculate ICLCA 2026 snapshot</button>
+          <button type="button" id="iclca-reset-btn">Reset to baseline assumptions</button>
+          <p class="subtle">
+            All calculations and exports run locally in your browser. The result is a
+            screening estimate, not an audited footprint.
+          </p>
+        </div>
+        <p class="sedg-note">
+          The report separates public event facts from assumptions, lists what to collect
+          next, and ranks practical action levers. It uses sourced emission factors, not the
+          placeholder event factors used by the generic Tier 1/Tier 2 tools.
+        </p>
+      </div>
+    </form>
+  </div>
+
+  <section id="iclca-report" class="card iclca-report" hidden>
+    <div class="report-head">
+      <div>
+        <div class="badge-row">
+          <span class="status-badge screening">Screening estimate</span>
+          <span class="status-badge known">Public event facts</span>
+          <span class="status-badge assumed">Editable assumptions</span>
+        </div>
+        <h2 id="iclca-report-title" style="margin-top: 0.55rem;">ICLCA 2026 Event Carbon Snapshot</h2>
+        <p id="iclca-report-meta" class="subtle" style="margin-top: -0.35rem;"></p>
+      </div>
+    </div>
+
+    <p id="iclca-report-note" class="sedg-note">
+      <strong>Read this first:</strong> this is an assumption-based screening estimate for
+      ICLCA 2026. Every non-public activity value is editable and labelled below. It is not a
+      measured or audited footprint.
+    </p>
+
+    <div class="stats">
+      <div class="stat">
+        <small>Total footprint</small>
+        <strong id="iclca-stat-total">—</strong>
+        <span class="stat-unit">tCO2e</span>
+      </div>
+      <div class="stat">
+        <small>Per attendee</small>
+        <strong id="iclca-stat-per-attendee">—</strong>
+        <span class="stat-unit">kgCO2e</span>
+      </div>
+      <div class="stat">
+        <small>Per attendee per core day</small>
+        <strong id="iclca-stat-per-day">—</strong>
+        <span class="stat-unit">kgCO2e</span>
+      </div>
+      <div class="stat">
+        <small>Travel share</small>
+        <strong id="iclca-stat-travel-share">—</strong>
+        <span class="stat-unit">of total footprint</span>
+      </div>
+    </div>
+
+    <div class="iclca-chart-block">
+      <h3 class="chart-title">Where the emissions come from (tCO2e)</h3>
+      <div id="iclca-category-chart" class="chart-box"></div>
+      <div class="table-scroll">
+        <table class="sedg-summary-table">
+          <thead>
+            <tr>
+              <th scope="col">Source</th>
+              <th scope="col" class="num">tCO2e</th>
+              <th scope="col" class="num">Share</th>
+            </tr>
+          </thead>
+          <tbody id="iclca-category-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="iclca-chart-block">
+      <h3 class="chart-title">Travel emissions by origin zone (tCO2e)</h3>
+      <div id="iclca-travel-chart" class="chart-box"></div>
+    </div>
+
+    <div class="iclca-block">
+      <h3 class="chart-title">What to do next</h3>
+      <p class="subtle">
+        These are indicative savings if one change were applied to the current scenario.
+        They are useful for prioritisation, not promises; some levers are alternatives or
+        require a future edition.
+      </p>
+      <div id="iclca-action-list" class="iclca-action-list"></div>
+    </div>
+
+    <div class="iclca-block">
+      <h3 class="chart-title">What we know</h3>
+      <ul id="iclca-known-facts" class="iclca-list"></ul>
+    </div>
+
+    <div class="iclca-block">
+      <h3 class="chart-title">What we assumed</h3>
+      <ul id="iclca-assumptions" class="iclca-list"></ul>
+    </div>
+
+    <div class="iclca-callout">
+      <div>
+        <h4>What to collect next</h4>
+        <ul id="iclca-data-gaps" class="iclca-list"></ul>
+      </div>
+      <div>
+        <h4>Not included in this estimate</h4>
+        <ul id="iclca-exclusions" class="iclca-list"></ul>
+      </div>
+    </div>
+
+    <div class="iclca-block">
+      <h3 class="chart-title">Method and boundary</h3>
+      <p id="iclca-methodology" class="subtle"></p>
+    </div>
+
+    <div class="iclca-block">
+      <h3 class="chart-title">Sources</h3>
+      <ol id="iclca-sources" class="iclca-list source-list"></ol>
+    </div>
+
+    <div class="actions no-print">
+      <button type="button" id="iclca-export-csv-btn">Export CSV</button>
+      <button type="button" id="iclca-export-json-btn">Export JSON</button>
+      <button type="button" id="iclca-print-btn">Print / Save PDF</button>
+      <button type="button" id="iclca-edit-btn">Edit assumptions</button>
+    </div>
+  </section>
+
+  <section id="tier1-card" class="card" hidden>
     <h2>Tier 1 — Quick Screening</h2>
     <p class="subtle">Estimate a conference footprint from six low-data inputs (DRAFT surrogate model).</p>
     <form id="tier1-form">
@@ -528,6 +877,7 @@
   <script id="embedded-factors" type="application/json">{"factorSetVersion":"DRAFT-PLACEHOLDER-2026","region":"TBD","notes":"Placeholder values only. Replace with supervisor-approved emission factors before academic use.","factors":{"venue_electricity_kwh":{"label":"Venue Grid Electricity","category":"venue","scope":2,"unit":"kWh","kgCO2ePerUnit":0.5,"source":"PLACEHOLDER"},"flight_economy_pkm":{"label":"Attendee Flights (Economy)","category":"travel","scope":3,"unit":"passenger-km","kgCO2ePerUnit":0.15,"source":"PLACEHOLDER"},"hotel_night":{"label":"Hotel Accommodation","category":"accommodation","scope":3,"unit":"room-night","kgCO2ePerUnit":25,"source":"PLACEHOLDER"},"catering_meal_standard":{"label":"Standard Catered Meal","category":"catering","scope":3,"unit":"meal","kgCO2ePerUnit":3.5,"source":"PLACEHOLDER"},"waste_landfill_kg":{"label":"Event Waste (Landfill)","category":"waste","scope":3,"unit":"kg","kgCO2ePerUnit":0.45,"source":"PLACEHOLDER"}}}</script>
 <script id="embedded-tier1" type="application/json">{"schemaVersion":"1.0","status":"DRAFT-PLACEHOLDER","note":"Tier-1 surrogate constants. Replace with supervisor-approved values before academic use.","regions":{"local":{"label":"Local (same city/region)","avgRoundTripKm":100,"flightShare":0},"regional":{"label":"Regional (continental)","avgRoundTripKm":1500,"flightShare":0.4},"intercontinental":{"label":"Intercontinental (global)","avgRoundTripKm":12000,"flightShare":0.95}},"hostRegions":{"asia":{"label":"Asia","gridKgCO2ePerKwh":0.5},"europe":{"label":"Europe","gridKgCO2ePerKwh":0.3},"northAmerica":{"label":"North America","gridKgCO2ePerKwh":0.4},"other":{"label":"Other / Global","gridKgCO2ePerKwh":0.45}},"budgetTiers":{"economy":{"label":"Economy","cateringMultiplier":0.8,"hotelMultiplier":0.8},"standard":{"label":"Standard","cateringMultiplier":1,"hotelMultiplier":1},"premium":{"label":"Premium","cateringMultiplier":1.5,"hotelMultiplier":1.6}},"interactionLevels":{"inPerson":{"label":"Fully in-person","virtualShare":0},"hybrid":{"label":"Hybrid","virtualShare":0.3},"mostlyVirtual":{"label":"Mostly virtual","virtualShare":0.7}},"constants":{"railKgCO2ePerPkm":0.04,"radiativeForcingMultiplier":1.9,"multiPurposeTripAttribution":0.8,"venueKwhPerAttendeeDay":10,"mealsPerAttendeeDay":2,"materialsKgCO2ePerAttendee":1.5,"digitalKgCO2ePerAttendeeDay":0.2,"presentationRate":0.3}}</script>
 <script id="embedded-sedg" type="application/json">{"schemaVersion":"1.0","factorSetVersion":"SEDG-LIVE-2027-01-01","source":{"title":"SEDG GHG Emissions Calculator","publisher":"Capital Markets Malaysia","url":"https://www.capitalmarketsmalaysia.com/sedg-ghg-calculator/calculator.php","methodologyUrl":"https://www.capitalmarketsmalaysia.com/sedg-ghg-calculator/methodology.html","guideUrl":"https://www.capitalmarketsmalaysia.com/sedg-ghg-calculator/pdf/User-Guide_SEDG-GHG-Emissions-Calculator.pdf","observedOn":"2027-01-01","notes":"Reference values captured from the live SEDG calculator on 2027-01-01. Scope 1 factors are in tCO2e per selected input unit. Electricity factors are in tCO2e per MWh (kWh is converted using 0.001 MWh/kWh). The live tool reports 2023-2025 and measured grid factors of 0.760 (Peninsular), 0.545 (Sabah), 0.206 (Sarawak) and 0.540 (Kulim) tCO2e/MWh. The July 2025 User Guide lists 2022-2024 and 0.774, 0.525, 0.199 and 0.540 tCO2e/MWh, respectively."},"reportingYears":[2023,2024,2025],"limits":{"stationaryRows":5,"mobileRows":7,"electricityRows":4},"profile":{"industries":["Agriculture and Plantation","Automotive","Banking and Financial Services","Construction and Infrastructure","Consumer Goods and Retail","Education and Training","Energy (Oil, Gas, Renewable)","Engineering and Manufacturing","Food and Beverage","Healthcare and Pharmaceuticals","Hospitality and Tourism","Information and Communication Technology (ICT)","Insurance","Logistics and Transportation","Media and Entertainment","Mining and Quarrying","Property and Real Estate","Public Sector / Government","Shared Services and Outsourcing","Telecommunications","Utilities (Water, Electricity, etc.)","Other"],"companySizes":["1 – 10 employee","11 – 50 employees","51 – 200 employees","201 – 500 employees","501 – 1,000 employees","1,001 – 5,000 employees"],"companyRevenues":["Below MYR 100,000","MYR 100,000 - MYR 500,000","MYR 500,000 - MYR 1 million","MYR 1 million - MYR 5 million","MYR 5 million - MYR 20 million","MYR 20 million - MYR 50 million","MYR 50 million - MYR 100 million","MYR 100 million - MYR 1 billion","Above MYR 1 billion"]},"stationary":{"Coal":{"metric tonnes":1.8246,"mmbtu":0.1019,"GJ":0.0965,"kg":0.00182},"Natural Gas":{"mmbtu":0.0592,"GJ":0.0562,"m3":0.0019},"LPG":{"metric tonnes":3.0206,"mmbtu":0.0666,"GJ":0.0632,"kg":0.00302,"litres":0.00148},"Residual Fuel Oil (Bunker Fuel Oil)":{"metric tonnes":3.1667,"mmbtu":0.0819,"GJ":0.00777,"kg":0.00317,"litres":0.00304},"Gasoline (Petrol)":{"metric tonnes":3.0907,"mmbtu":0.0734,"GJ":0.00695,"kg":0.00309,"litres":0.00232},"Diesel":{"metric tonnes":3.2363,"mmbtu":0.0784,"GJ":0.0743,"kg":0.00324,"litres":0.00295},"Biodiesel B100":{"metric tonnes":0.0007,"mmbtu":0.0003,"GJ":0.0003,"kg":6.7e-7,"litres":0.00295},"Diesel B20":{"metric tonnes":2.5891,"mmbtu":0.0628,"GJ":0.0595,"kg":0.00259,"litres":0.00236},"Diesel B10":{"metric tonnes":2.9127,"mmbtu":0.0706,"GJ":0.0669,"kg":0.00291,"litres":0.00265},"Diesel B7":{"metric tonnes":3.0098,"mmbtu":0.0729,"GJ":0.0691,"kg":0.00301,"litres":0.00274},"Diesel B5":{"metric tonnes":3.0745,"mmbtu":0.0745,"GJ":0.0706,"kg":0.00307,"litres":0.0028}},"mobile":{"Gasoline (Petrol)":{"litres":0.002288,"metric tonnes":3.05,"kg":0.00305},"Diesel":{"litres":0.002909,"metric tonnes":3.2,"kg":0.0032},"Biodiesel B100":{"litres":0.000001,"metric tonnes":0,"kg":0},"Diesel B20":{"litres":0.002327,"metric tonnes":2.59,"kg":0.00259},"Diesel B10":{"litres":0.002618,"metric tonnes":2.91,"kg":0.00291},"Diesel B7":{"litres":0.002705,"metric tonnes":3.01,"kg":0.00301},"LPG":{"litres":0.001473,"metric tonnes":3.01,"kg":0.00301},"CNG":{"litres":0.001885,"metric tonnes":2.35,"kg":0.00235}},"electricity":{"Peninsular Malaysia (Tenaga Nasional)":0.76,"Sabah, Malaysia (Sabah Electricity)":0.545,"Sarawak, Malaysia (Sarawak Energy)":0.206,"Kulim Hi-Tech Park":0.54},"electricityUnits":{"kWh":0.001,"MWh":1}}</script>
+<script id="embedded-iclca2026" type="application/json">{"schemaVersion":"1.0","mode":"iclca2026","status":"ASSUMPTION-BASED-SCREENING","factorSetVersion":"ICLCA-2026-SCREENING-2027-01-01","event":{"id":"iclca2026","name":"12th International Conference on Low Carbon Asia (ICLCA 2026)","shortName":"ICLCA 2026","theme":"Moving the Needle to 1.5: Science, Technology, Finance, and Policy Integration to Materialise Asia's Net-Zero Transition","startDate":"2026-10-19","endDate":"2026-10-22","dates":"19–22 October 2026","venue":"School of Environmental Science and Engineering (SESE), Shanghai Jiao Tong University, Minhang Campus","address":"800 Dongchuan Road, Minhang District, Shanghai, China","city":"Shanghai","country":"China","format":"In-person","reportedParticipants":200,"participantNote":"Post-event coverage reports more than 200 participants from 24 countries. This case study uses 200 as the lower bound.","countries":24,"coreDays":2,"programmeDays":4,"mealCounts":{"lunchDays":2,"galaDinners":1,"coffeeBreaks":4}},"methodology":"Screening estimate using activity data × emission factor. Event boundary: in-person programme, 19–22 October 2026. Scope 2 covers purchased venue electricity on the two core conference days; Scope 3 covers delegate travel, hotel stays, meals, shuttle/tour coaches, and materials/waste. Flights include radiative forcing. Results are not a measured or audited footprint.","facts":[{"label":"Dates","value":"19–22 October 2026","sourceIds":["program","logistics"]},{"label":"Venue","value":"SESE, Shanghai Jiao Tong University Minhang Campus, 800 Dongchuan Road, Shanghai","sourceIds":["program","logistics"]},{"label":"Scale","value":"More than 200 participants from 24 countries","sourceIds":["utmnews","sjtu"]},{"label":"Programme","value":"19 Oct registration/campus tour; 20–21 Oct main conference; 22 Oct technical tour","sourceIds":["program"]},{"label":"Meals","value":"2 lunches (20–21 Oct), gala dinner (20 Oct), 4 coffee/tea breaks","sourceIds":["program","logistics"]},{"label":"Hotels and shuttles","value":"4 hotels listed; shuttle buses from 3 pickup points; airport transfers self-arranged","sourceIds":["accommodation","transportation"]},{"label":"Format","value":"In-person programme with 8 plenary speakers, Green City Forum, parallel sessions and posters","sourceIds":["program","utmnews"]}],"dataGaps":["Participant counts by country and travel mode","Actual hotel room-nights, room sharing and whether any local participants stayed in hotels","Metered venue electricity and any on-site fuel use","Actual meal styles, gala and technical-tour attendance, and food waste","Shuttle passenger loads and exact route distances","Quantities of conference materials, swag and waste","Airport transfers and pre/post-conference travel","Any purchased offsets or removals (none identified)"],"exclusions":["Airport transfers and self-arranged travel beyond the published shuttle programme","Hotel breakfasts (not documented in the programme)","Embodied impacts of IT/AV equipment and digital services","Water use, refrigerant leakage and other non-carbon impacts","Offsets or removals (none reported; not netted)","Scope 1 on-site fuel combustion (no data; venue purchased electricity is the only Scope 2 source)"],"sources":[{"id":"program","title":"ICLCA 2026 Full Conference Programme (V2)","publisher":"ICLCA 2026 / SJTU / UTM","url":"https://iclcaconf.com/wp-content/uploads/2026/10/FULL_Conference_Program_ICLCA-2026_V2.pdf","accessed":"2027-01-01","group":"event"},{"id":"logistics","title":"Logistic Information ICLCA26","publisher":"ICLCA 2026","url":"https://iclcaconf.com/wp-content/uploads/2026/10/Logistic-Information-ICLCA26.pdf","accessed":"2027-01-01","group":"event"},{"id":"transportation","title":"Transportation ICLCA26","publisher":"ICLCA 2026","url":"https://iclcaconf.com/wp-content/uploads/2026/10/Transportation-ICLCA26-1.pdf","accessed":"2027-01-01","group":"event"},{"id":"accommodation","title":"Accommodation ICLCA26","publisher":"ICLCA 2026","url":"https://iclcaconf.com/wp-content/uploads/2026/03/Accommodation-ICLCA26.pdf","accessed":"2027-01-01","group":"event"},{"id":"utmnews","title":"UTM strengthens global low-carbon research ties at ICLCA 2026","publisher":"UTM NewsHub","url":"https://news.utm.my/2026/10/utm-strengthens-global-low-carbon-research-ties-at-iclca-2026/","accessed":"2027-01-01","group":"event"},{"id":"sjtu","title":"The 12th International Conference on Low Carbon Asia Successfully Held at Shanghai Jiao Tong University","publisher":"Shanghai Jiao Tong University","url":"https://lcc.sjtu.edu.cn/En/Data/View/4838","accessed":"2027-01-01","group":"event"},{"id":"mee","title":"Electricity CO2 emission factors 2021–2024","publisher":"Ministry of Ecology and Environment, National Bureau of Statistics and National Energy Administration of China","url":"https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202612/W020261231790307950296.pdf","accessed":"2027-01-01","group":"factor","note":"2024 Shanghai provincial average: 0.5240 kgCO2/kWh. East China regional average: 0.5150 kgCO2/kWh."},{"id":"defra","title":"Greenhouse gas reporting: conversion factors 2025","publisher":"UK Department for Energy Security and Net Zero","url":"https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2025","accessed":"2027-01-01","group":"factor","note":"Business-travel air factors with radiative forcing; coach and national rail values."},{"id":"greencalculus","title":"Transport & Freight Emission Factors — DEFRA 2025 subset","publisher":"GreenCalculus","url":"https://greencalculus.com/data/business-travel-freight-logistics-emission-factors/","accessed":"2027-01-01","group":"factor","note":"Compiled readings of DEFRA 2025 values used here: flights with RF, rail and coach."},{"id":"nz-mfe","title":"Measuring Emissions Catalogue 2026 — Travel emission factors","publisher":"New Zealand Ministry for the Environment","url":"https://measuringemissionsguide.environment.govt.nz/7_travel.html","accessed":"2027-01-01","group":"factor","note":"Table 7.31 China hotel-stay median: 41.9961 kgCO2e/room-night, from the 2025 Cornell Hotel Sustainability Benchmarking Index (2023 data)."},{"id":"icsa","title":"Toward a Sustainable Software Architecture Community: Evaluating ICSA's Environmental Impact","publisher":"Tourchi Moghaddam, Alipour, Worm and Kjærgaard (accepted for ICSA-C 2026)","url":"https://ar5iv.labs.arxiv.org/html/2604.04096","accessed":"2027-01-01","group":"factor","note":"Used as a comparable academic-conference benchmark: venue 3.03 kWh/person-day; mixed lunch 2.5 kgCO2e/meal; banquet 5.0 kgCO2e/meal; coffee/snack break 0.3 kgCO2e; materials/waste 3.1 kgCO2e/person (0.3 printing/paper + 2.3 swag + 0.5 waste)."},{"id":"greencalculus-restaurant","title":"Restaurant & Hospitality Carbon Footprint Calculator","publisher":"GreenCalculus (Poore & Nemecek, 2018 menu archetypes)","url":"https://greencalculus.com/calculators/restaurant-carbon-footprint-calculator/","accessed":"2027-01-01","group":"factor","note":"Vegetarian main 1.7 kgCO2e per cover; vegan main 1.4 kgCO2e per cover; average-meat main 2.5 kgCO2e per cover."}],"factors":{"grid":{"label":"Shanghai grid electricity, 2024 (location-based)","value":0.524,"unit":"kgCO2e/kWh","sourceIds":["mee"],"note":"2024 Shanghai provincial average CO2 emission factor; no market-based instruments assumed."},"flights":{"domestic":{"label":"Domestic flight, economy, with radiative forcing","value":0.229,"unit":"kgCO2e/passenger-km","sourceIds":["defra","greencalculus"]},"shortHaul":{"label":"Short-haul international flight, economy, with radiative forcing","value":0.126,"unit":"kgCO2e/passenger-km","sourceIds":["defra","greencalculus"]},"longHaul":{"label":"Long-haul international flight, economy, with radiative forcing","value":0.117,"unit":"kgCO2e/passenger-km","sourceIds":["defra","greencalculus"]}},"rail":{"label":"National rail","value":0.03546,"unit":"kgCO2e/passenger-km","sourceIds":["defra","greencalculus"]},"hotel":{"label":"Hotel room-night, China median","value":41.9961,"unit":"kgCO2e/room-night","sourceIds":["nz-mfe"],"note":"Cornell HSBI 2025 median for China, non-resort hotels."},"meals":{"lunch":{"mixed":{"label":"Mixed / average-meat lunch","value":2.5,"unit":"kgCO2e/meal","sourceIds":["icsa"],"note":"Comparable-conference lunch: 30% vegetarian / 70% meat-based."},"vegetarian":{"label":"Vegetarian main","value":1.7,"unit":"kgCO2e/meal","sourceIds":["greencalculus-restaurant"]},"vegan":{"label":"Vegan main","value":1.4,"unit":"kgCO2e/meal","sourceIds":["greencalculus-restaurant"]}},"gala":{"banquet":{"label":"Gala banquet","value":5,"unit":"kgCO2e/meal","sourceIds":["icsa"],"note":"Comparable-conference richer banquet dinner."},"vegetarian":{"label":"Vegetarian main","value":1.7,"unit":"kgCO2e/meal","sourceIds":["greencalculus-restaurant"]},"vegan":{"label":"Vegan main","value":1.4,"unit":"kgCO2e/meal","sourceIds":["greencalculus-restaurant"]}},"coffeeBreak":{"label":"Coffee/tea and snack break","value":0.3,"unit":"kgCO2e/person-break","sourceIds":["icsa"]}},"coach":{"label":"Coach, average","value":0.02776,"unit":"kgCO2e/passenger-km","sourceIds":["defra","greencalculus"]},"materialsWaste":{"label":"Conference materials, swag and waste benchmark","value":3.1,"unit":"kgCO2e/person","sourceIds":["icsa"],"note":"0.3 printing/paper + 2.3 attendee swag + 0.5 waste per person; no ICLCA-specific data."},"venueBenchmark":{"label":"Venue electricity benchmark","value":3.03,"unit":"kWh/person/core-day","sourceIds":["icsa"],"note":"Comparable-conference estimate; not metered at ICLCA."}},"scenario":{"travel":[{"key":"shanghai","label":"Shanghai / local","defaultCount":30,"roundTripKm":0,"mode":"none","flightClass":"domestic","local":true,"note":"No flight or hotel assumed for local participants."},{"key":"china","label":"China outside Shanghai","defaultCount":70,"roundTripKm":2400,"mode":"air","flightClass":"domestic","local":false,"note":"Average domestic round trip assumed."},{"key":"malaysia","label":"Malaysia","defaultCount":30,"roundTripKm":7600,"mode":"air","flightClass":"shortHaul","local":false,"note":"Co-host country; approximate Kuala Lumpur–Shanghai round trip."},{"key":"otherAsia","label":"Other Asia","defaultCount":35,"roundTripKm":6000,"mode":"air","flightClass":"shortHaul","local":false,"note":"Mixed Asian origins; representative round trip."},{"key":"europe","label":"Europe","defaultCount":20,"roundTripKm":18000,"mode":"air","flightClass":"longHaul","local":false,"note":"Representative long-haul round trip."},{"key":"longHaulOther","label":"Americas & other long-haul","defaultCount":15,"roundTripKm":22000,"mode":"air","flightClass":"longHaul","local":false,"note":"Representative long-haul round trip for the Americas and other distant origins."}],"hotel":{"sharePct":100,"nights":3,"guestsPerRoom":1},"venue":{"actualKwh":null},"meals":{"lunchStyle":"mixed","galaStyle":"banquet"},"shuttle":{"busKm":160,"passengersPerCoach":30},"materialsWaste":{"perAttendeeKgCO2e":3.1}}}</script>
 <script>
 (() => {
   'use strict';
@@ -540,6 +890,8 @@
       'data/tier1.json': 'embedded-tier1',
       './data/sedg.json': 'embedded-sedg',
       'data/sedg.json': 'embedded-sedg',
+      './data/iclca2026.json': 'embedded-iclca2026',
+      'data/iclca2026.json': 'embedded-iclca2026',
     };
     if (Object.hasOwn(embedded, target)) {
       const raw = document.getElementById(embedded[target]).textContent;
@@ -1267,6 +1619,712 @@ function sedgToCsv(report) {
   return rows.map((row) => row.map(csvCell).join(',')).join('\n');
 }
 
+// --- ICLCA 2026 event case study ---
+
+const ICLCA_MEAL_ORDER = {
+  lunch: ['mixed', 'vegetarian', 'vegan'],
+  gala: ['banquet', 'vegetarian', 'vegan'],
+};
+
+const ICLCA_CATEGORY_LABELS = {
+  travel: 'Travel',
+  accommodation: 'Hotel stays',
+  venue: 'Venue electricity',
+  catering: 'Food & drinks',
+  shuttle: 'Shuttle & tour buses',
+  materialsWaste: 'Materials & waste',
+};
+
+function iclcaFactor(data, key) {
+  const factor = data.factors?.[key];
+  if (!isRecord(factor) || !Number.isFinite(factor.value) || factor.value < 0) {
+    throw new Error(`ICLCA data factors.${key} is invalid`);
+  }
+  return factor;
+}
+
+function validateIclcaData(data) {
+  if (!isRecord(data)) throw new Error('ICLCA data is required');
+  if (typeof data.factorSetVersion !== 'string' || !data.factorSetVersion) {
+    throw new Error('ICLCA data is missing factorSetVersion');
+  }
+  if (!isRecord(data.event)) throw new Error('ICLCA data.event must be an object');
+  if (!Number.isInteger(data.event.coreDays) || data.event.coreDays < 1) {
+    throw new Error('ICLCA event.coreDays must be a positive integer');
+  }
+  if (!Number.isInteger(data.event.programmeDays) || data.event.programmeDays < 1) {
+    throw new Error('ICLCA event.programmeDays must be a positive integer');
+  }
+  if (!Number.isInteger(data.event.reportedParticipants) || data.event.reportedParticipants < 1) {
+    throw new Error('ICLCA event.reportedParticipants must be a positive integer');
+  }
+  if (!isRecord(data.event.mealCounts)) {
+    throw new Error('ICLCA event.mealCounts must be an object');
+  }
+  for (const key of ['lunchDays', 'galaDinners', 'coffeeBreaks']) {
+    if (!Number.isInteger(data.event.mealCounts[key]) || data.event.mealCounts[key] < 0) {
+      throw new Error(`ICLCA event.mealCounts.${key} must be a non-negative integer`);
+    }
+  }
+  if (!isRecord(data.factors)) throw new Error('ICLCA data.factors must be an object');
+  for (const key of ['grid', 'rail', 'hotel', 'coach', 'materialsWaste', 'venueBenchmark']) {
+    iclcaFactor(data, key);
+  }
+  if (!isRecord(data.factors.flights)) throw new Error('ICLCA data factors.flights is invalid');
+  for (const key of ['domestic', 'shortHaul', 'longHaul']) {
+    const factor = data.factors.flights[key];
+    if (!isRecord(factor) || !Number.isFinite(factor.value) || factor.value < 0) {
+      throw new Error(`ICLCA data factors.flights.${key} is invalid`);
+    }
+  }
+  if (!isRecord(data.factors.meals)) throw new Error('ICLCA data factors.meals is invalid');
+  for (const [service, styles] of Object.entries(ICLCA_MEAL_ORDER)) {
+    if (!isRecord(data.factors.meals[service])) {
+      throw new Error(`ICLCA data factors.meals.${service} is invalid`);
+    }
+    for (const style of styles) {
+      const factor = data.factors.meals[service][style];
+      if (!isRecord(factor) || !Number.isFinite(factor.value) || factor.value < 0) {
+        throw new Error(`ICLCA data factors.meals.${service}.${style} is invalid`);
+      }
+    }
+  }
+  const coffee = data.factors.meals.coffeeBreak;
+  if (!isRecord(coffee) || !Number.isFinite(coffee.value) || coffee.value < 0) {
+    throw new Error('ICLCA data factors.meals.coffeeBreak is invalid');
+  }
+  if (!isRecord(data.scenario) || !Array.isArray(data.scenario.travel) || data.scenario.travel.length === 0) {
+    throw new Error('ICLCA data.scenario.travel must be a non-empty array');
+  }
+  const seenZones = new Set();
+  for (const zone of data.scenario.travel) {
+    if (!isRecord(zone) || typeof zone.key !== 'string' || !zone.key) {
+      throw new Error('ICLCA data has an invalid travel zone');
+    }
+    if (seenZones.has(zone.key)) {
+      throw new Error(`ICLCA data has duplicate travel zone "${zone.key}"`);
+    }
+    seenZones.add(zone.key);
+    if (
+      !Number.isInteger(zone.defaultCount) ||
+      zone.defaultCount < 0 ||
+      !Number.isFinite(zone.roundTripKm) ||
+      zone.roundTripKm < 0 ||
+      !['air', 'rail', 'none'].includes(zone.mode) ||
+      !['domestic', 'shortHaul', 'longHaul'].includes(zone.flightClass) ||
+      typeof zone.local !== 'boolean'
+    ) {
+      throw new Error(`ICLCA data travel zone "${zone.key}" is invalid`);
+    }
+  }
+  if (!Array.isArray(data.sources) || !Array.isArray(data.facts) || !Array.isArray(data.dataGaps) || !Array.isArray(data.exclusions)) {
+    throw new Error('ICLCA data must include sources, facts, dataGaps and exclusions arrays');
+  }
+}
+
+function requireIclcaNumber(value, label, { integer = false, min = 0, max = Infinity, positive = false } = {}) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error(`${label} must be a finite number`);
+  }
+  if (integer && !Number.isInteger(value)) throw new Error(`${label} must be an integer`);
+  if (positive && value <= 0) throw new Error(`${label} must be positive`);
+  if (value < min) throw new Error(`${label} must be non-negative`);
+  if (value > max) throw new Error(`${label} must be no more than ${max}`);
+  return value;
+}
+
+function assertIclcaFinite(value, label) {
+  if (!Number.isFinite(value)) throw new Error(`${label} is not finite`);
+  return value;
+}
+
+function formatIclcaNumber(value, digits = 0) {
+  return Number(value).toLocaleString('en-US', { maximumFractionDigits: digits });
+}
+
+function normalizeIclcaTravel(inputTravel, data) {
+  if (!Array.isArray(inputTravel)) throw new Error('ICLCA input.travel must be an array');
+  const zoneDefs = new Map(data.scenario.travel.map((zone) => [zone.key, zone]));
+  const inputZones = new Map();
+  for (const zone of inputTravel) {
+    if (!isRecord(zone) || typeof zone.zone !== 'string') {
+      throw new Error('Each ICLCA travel row must have a zone key');
+    }
+    if (!zoneDefs.has(zone.zone)) throw new Error(`Unknown travel zone: "${zone.zone}"`);
+    if (inputZones.has(zone.zone)) throw new Error(`Duplicate travel zone: "${zone.zone}"`);
+    inputZones.set(zone.zone, zone);
+  }
+  for (const zone of data.scenario.travel) {
+    if (!inputZones.has(zone.key)) throw new Error(`Missing travel zone: "${zone.key}"`);
+  }
+
+  const normalized = data.scenario.travel.map((zoneDef) => {
+    const zone = inputZones.get(zoneDef.key);
+    const count = requireIclcaNumber(zone.count, `Travel count for "${zoneDef.key}"`, {
+      integer: true,
+      min: 0,
+    });
+    const roundTripKm = requireIclcaNumber(
+      zone.roundTripKm,
+      `Travel distance for "${zoneDef.key}"`,
+      { min: 0 }
+    );
+    if (!['air', 'rail', 'none'].includes(zone.mode)) {
+      throw new Error(`Invalid travel mode for "${zoneDef.key}": "${zone.mode}"`);
+    }
+    let factor = 0;
+    if (zone.mode === 'air') {
+      const flight = data.factors.flights[zoneDef.flightClass];
+      if (!isRecord(flight) || !Number.isFinite(flight.value) || flight.value < 0) {
+        throw new Error(`ICLCA data factors.flights.${zoneDef.flightClass} is invalid`);
+      }
+      factor = flight.value;
+    } else if (zone.mode === 'rail') {
+      factor = data.factors.rail.value;
+    }
+    const kg = assertIclcaFinite(
+      count * roundTripKm * factor,
+      `Travel result for "${zoneDef.key}"`
+    );
+    return {
+      zone: zoneDef.key,
+      label: zoneDef.label,
+      count,
+      roundTripKm,
+      mode: zone.mode,
+      flightClass: zoneDef.flightClass,
+      local: zoneDef.local,
+      factor,
+      kg,
+    };
+  });
+  return normalized;
+}
+
+function normalizeIclcaHotel(input, data, outOfTown) {
+  if (!isRecord(input)) throw new Error('ICLCA input.hotel must be an object');
+  const sharePct = requireIclcaNumber(input.sharePct, 'hotel.sharePct', { min: 0, max: 100 });
+  const nights = requireIclcaNumber(input.nights, 'hotel.nights', { min: 0 });
+  const guestsPerRoom = requireIclcaNumber(input.guestsPerRoom, 'hotel.guestsPerRoom', {
+    min: 0,
+    positive: true,
+  });
+  const roomNights = assertIclcaFinite(
+    (outOfTown * sharePct * nights) / (100 * guestsPerRoom),
+    'Hotel room-nights'
+  );
+  const factor = data.factors.hotel.value;
+  const kg = assertIclcaFinite(roomNights * factor, 'Hotel result');
+  return {
+    sharePct,
+    nights,
+    guestsPerRoom,
+    outOfTown,
+    roomNights,
+    factorKgPerRoomNight: factor,
+    kg,
+  };
+}
+
+function normalizeIclcaVenue(input, data, participants) {
+  if (!isRecord(input)) throw new Error('ICLCA input.venue must be an object');
+  let actualKwh = null;
+  if (input.actualKwh !== null && input.actualKwh !== undefined) {
+    actualKwh = requireIclcaNumber(input.actualKwh, 'venue.actualKwh', { min: 0 });
+  }
+  const benchmarkKwhPerAttendeeDay = data.factors.venueBenchmark.value;
+  const coreDays = data.event.coreDays;
+  const kwh = assertIclcaFinite(
+    actualKwh === null
+      ? participants * coreDays * benchmarkKwhPerAttendeeDay
+      : actualKwh,
+    'Venue electricity'
+  );
+  const factor = data.factors.grid.value;
+  const kg = assertIclcaFinite(kwh * factor, 'Venue electricity result');
+  return {
+    actualKwh,
+    benchmarkKwhPerAttendeeDay,
+    kwh,
+    source: actualKwh === null ? 'estimated' : 'actual',
+    factorKgPerKwh: factor,
+    kg,
+  };
+}
+
+function normalizeIclcaMeals(input, data, participants) {
+  if (!isRecord(input)) throw new Error('ICLCA input.meals must be an object');
+  const lunchTable = data.factors.meals.lunch;
+  const galaTable = data.factors.meals.gala;
+  if (typeof input.lunchStyle !== 'string' || !Object.hasOwn(lunchTable, input.lunchStyle)) {
+    throw new Error(`Unknown lunch style: "${input.lunchStyle}"`);
+  }
+  if (typeof input.galaStyle !== 'string' || !Object.hasOwn(galaTable, input.galaStyle)) {
+    throw new Error(`Unknown gala dinner style: "${input.galaStyle}"`);
+  }
+  const { lunchDays, galaDinners, coffeeBreaks } = data.event.mealCounts;
+  const lunchMeals = participants * lunchDays;
+  const galaMeals = participants * galaDinners;
+  const coffeeServings = participants * coffeeBreaks;
+  const lunchKg = assertIclcaFinite(lunchMeals * lunchTable[input.lunchStyle].value, 'Lunch result');
+  const galaKg = assertIclcaFinite(galaMeals * galaTable[input.galaStyle].value, 'Gala dinner result');
+  const coffeeKg = assertIclcaFinite(
+    coffeeServings * data.factors.meals.coffeeBreak.value,
+    'Coffee-break result'
+  );
+  return {
+    lunchStyle: input.lunchStyle,
+    galaStyle: input.galaStyle,
+    lunchMeals,
+    galaMeals,
+    coffeeBreaks: coffeeServings,
+    lunchKg,
+    galaKg,
+    coffeeKg,
+    kg: assertIclcaFinite(lunchKg + galaKg + coffeeKg, 'Catering result'),
+  };
+}
+
+function normalizeIclcaShuttle(input, data) {
+  if (!isRecord(input)) throw new Error('ICLCA input.shuttle must be an object');
+  const busKm = requireIclcaNumber(input.busKm, 'shuttle.busKm', { min: 0 });
+  const passengersPerCoach = requireIclcaNumber(
+    input.passengersPerCoach,
+    'shuttle.passengersPerCoach',
+    { min: 0, positive: true }
+  );
+  const passengerKm = assertIclcaFinite(busKm * passengersPerCoach, 'Shuttle passenger-km');
+  const factor = data.factors.coach.value;
+  const kg = assertIclcaFinite(passengerKm * factor, 'Shuttle result');
+  return {
+    busKm,
+    passengersPerCoach,
+    passengerKm,
+    factorKgPerPassengerKm: factor,
+    kg,
+  };
+}
+
+function normalizeIclcaMaterialsWaste(input, participants) {
+  if (!isRecord(input)) throw new Error('ICLCA input.materialsWaste must be an object');
+  const perAttendeeKgCO2e = requireIclcaNumber(
+    input.perAttendeeKgCO2e,
+    'materialsWaste.perAttendeeKgCO2e',
+    { min: 0 }
+  );
+  const kg = assertIclcaFinite(participants * perAttendeeKgCO2e, 'Materials and waste result');
+  return { perAttendeeKgCO2e, participants, kg };
+}
+
+function defaultIclca2026Input(data) {
+  validateIclcaData(data);
+  return {
+    travel: data.scenario.travel.map((zone) => ({
+      zone: zone.key,
+      count: zone.defaultCount,
+      roundTripKm: zone.roundTripKm,
+      mode: zone.mode,
+    })),
+    hotel: {
+      sharePct: data.scenario.hotel.sharePct,
+      nights: data.scenario.hotel.nights,
+      guestsPerRoom: data.scenario.hotel.guestsPerRoom,
+    },
+    venue: { actualKwh: data.scenario.venue?.actualKwh ?? null },
+    meals: {
+      lunchStyle: data.scenario.meals.lunchStyle,
+      galaStyle: data.scenario.meals.galaStyle,
+    },
+    shuttle: {
+      busKm: data.scenario.shuttle.busKm,
+      passengersPerCoach: data.scenario.shuttle.passengersPerCoach,
+    },
+    materialsWaste: {
+      perAttendeeKgCO2e: data.scenario.materialsWaste.perAttendeeKgCO2e,
+    },
+  };
+}
+
+function calculateIclca2026(input, data) {
+  validateIclcaData(data);
+  if (!isRecord(input)) throw new Error('An ICLCA input object is required');
+
+  const travel = normalizeIclcaTravel(input.travel, data);
+  const participants = travel.reduce((sum, zone) => sum + zone.count, 0);
+  if (participants <= 0) throw new Error('At least one participant is required');
+  const localParticipants = travel
+    .filter((zone) => zone.local)
+    .reduce((sum, zone) => sum + zone.count, 0);
+  const outOfTownParticipants = participants - localParticipants;
+  const travelKg = assertIclcaFinite(
+    travel.reduce((sum, zone) => sum + zone.kg, 0),
+    'Total travel result'
+  );
+
+  const hotel = normalizeIclcaHotel(input.hotel, data, outOfTownParticipants);
+  const venue = normalizeIclcaVenue(input.venue, data, participants);
+  const catering = normalizeIclcaMeals(input.meals, data, participants);
+  const shuttle = normalizeIclcaShuttle(input.shuttle, data);
+  const materialsWaste = normalizeIclcaMaterialsWaste(input.materialsWaste, participants);
+
+  const rawCategories = {
+    travel: travelKg,
+    accommodation: hotel.kg,
+    venue: venue.kg,
+    catering: catering.kg,
+    shuttle: shuttle.kg,
+    materialsWaste: materialsWaste.kg,
+  };
+  const totalKgCO2e = assertIclcaFinite(
+    Object.values(rawCategories).reduce((sum, value) => sum + value, 0),
+    'Total ICLCA footprint'
+  );
+  if (!Number.isFinite(totalKgCO2e)) throw new Error('Total ICLCA footprint is not finite');
+
+  const byCategory = {};
+  for (const [key, kg] of Object.entries(rawCategories)) {
+    byCategory[key] = {
+      label: ICLCA_CATEGORY_LABELS[key],
+      kg: round(kg, 10),
+      tonnes: round(kg / 1000, 10),
+      sharePct: totalKgCO2e > 0 ? round((kg / totalKgCO2e) * 100, 4) : 0,
+    };
+  }
+
+  const actions = [];
+  const pushAction = (id, category, title, detail, savingRaw) => {
+    if (!Number.isFinite(savingRaw)) throw new Error(`Action saving for "${id}" is not finite`);
+    if (savingRaw <= 0) return;
+    const savingKg = round(savingRaw, 10);
+    actions.push({
+      id,
+      category,
+      title,
+      detail,
+      savingKg,
+      savingTonnes: round(savingRaw / 1000, 10),
+      tier: savingKg >= 500 ? 'major' : 'quick',
+    });
+  };
+
+  if (hotel.guestsPerRoom < 2 && hotel.kg > 0) {
+    const targetRoomNights =
+      (outOfTownParticipants * hotel.sharePct * hotel.nights) / (100 * 2);
+    const savingKg = (hotel.roomNights - targetRoomNights) * hotel.factorKgPerRoomNight;
+    pushAction(
+      'hotel-double',
+      'accommodation',
+      'Book twin rooms for out-of-town guests',
+      `Assumes 2 guests per room instead of ${formatIclcaNumber(hotel.guestsPerRoom, 2)}; room-nights fall from ${formatIclcaNumber(hotel.roomNights, 1)} to ${formatIclcaNumber(targetRoomNights, 1)}.`,
+      savingKg
+    );
+  }
+
+  const chinaZone = travel.find((zone) => zone.zone === 'china');
+  if (chinaZone && chinaZone.mode === 'air' && chinaZone.count > 0) {
+    const railFactor = data.factors.rail.value;
+    const savingKg =
+      0.25 *
+      chinaZone.count *
+      chinaZone.roundTripKm *
+      (data.factors.flights.domestic.value - railFactor);
+    pushAction(
+      'china-rail',
+      'travel',
+      'Shift 25% of China-domestic trips to rail',
+      `Moves 25% of the ${formatIclcaNumber(chinaZone.count)} China-domestic attendees from air to rail on a ${formatIclcaNumber(chinaZone.roundTripKm)} km round trip.`,
+      savingKg
+    );
+  }
+
+  const longHaulAirKg = travel
+    .filter((zone) => zone.flightClass === 'longHaul' && zone.mode === 'air')
+    .reduce((sum, zone) => sum + zone.kg, 0);
+  pushAction(
+    'long-haul-virtual',
+    'travel',
+    'Move 10% of long-haul attendees online (future edition)',
+    'A future hybrid edition could keep 10% of long-haul participants remote; this is measured against the current long-haul air emissions.',
+    longHaulAirKg * 0.1
+  );
+
+  const lunchCurrent = data.factors.meals.lunch[input.meals.lunchStyle].value;
+  const lunchIndex = ICLCA_MEAL_ORDER.lunch.indexOf(input.meals.lunchStyle);
+  const lunchNext =
+    lunchIndex >= 0 && lunchIndex < ICLCA_MEAL_ORDER.lunch.length - 1
+      ? data.factors.meals.lunch[ICLCA_MEAL_ORDER.lunch[lunchIndex + 1]].value
+      : null;
+  const galaCurrent = data.factors.meals.gala[input.meals.galaStyle].value;
+  const galaIndex = ICLCA_MEAL_ORDER.gala.indexOf(input.meals.galaStyle);
+  const galaNext =
+    galaIndex >= 0 && galaIndex < ICLCA_MEAL_ORDER.gala.length - 1
+      ? data.factors.meals.gala[ICLCA_MEAL_ORDER.gala[galaIndex + 1]].value
+      : null;
+  const lunchSaving = lunchNext === null ? 0 : catering.lunchMeals * (lunchCurrent - lunchNext);
+  const galaSaving = galaNext === null ? 0 : catering.galaMeals * (galaCurrent - galaNext);
+  const mealTargets = [];
+  const mealMoves = [];
+  if (lunchSaving > 0) {
+    mealTargets.push('lunches');
+    mealMoves.push('the 2 lunches');
+  }
+  if (galaSaving > 0) {
+    mealTargets.push('gala dinner');
+    mealMoves.push('the gala dinner');
+  }
+  pushAction(
+    'catering-plant-forward',
+    'catering',
+    `Make ${mealTargets.join(' and ')} plant-forward`,
+    `Move ${mealMoves.join(' and ')} to the next lower-impact menu option (${galaSaving > 0 ? 'vegetarian or vegan mains' : 'vegan mains'}).`,
+    lunchSaving + galaSaving
+  );
+
+  pushAction(
+    'materials-half',
+    'materialsWaste',
+    'Halve conference materials and waste',
+    `Assumes a digital programme, less swag and less waste; halves the ${formatIclcaNumber(materialsWaste.perAttendeeKgCO2e, 2)} kgCO2e/person benchmark.`,
+    materialsWaste.kg * 0.5
+  );
+  pushAction(
+    'venue-cut-20',
+    'venue',
+    'Cut venue electricity by 20%',
+    `Assumes efficient lighting, AC set-points and AV standby; based on ${formatIclcaNumber(venue.kwh)} kWh.`,
+    venue.kg * 0.2
+  );
+  pushAction(
+    'shuttle-cut-20',
+    'shuttle',
+    'Consolidate shuttle and tour routes by 20%',
+    `Assumes fewer or fuller coaches based on ${formatIclcaNumber(shuttle.busKm)} coach-km.`,
+    shuttle.kg * 0.2
+  );
+  actions.sort((a, b) => b.savingKg - a.savingKg);
+
+  const participantLabel = `${participants} participant${participants === 1 ? '' : 's'}`;
+  const assumptions = [
+    {
+      label: 'Participants in scenario',
+      value: `${participants} participants`,
+      note: `${data.event.participantNote}`,
+    },
+    {
+      label: 'Origin mix',
+      value: travel
+        .map((zone) => `${zone.label}: ${zone.count}`)
+        .join('; '),
+      note: 'Assumed scenario, not registration data. Replace with actual country counts and travel modes.',
+    },
+    {
+      label: 'Hotel stays',
+      value: `${outOfTownParticipants} out-of-town guests; ${hotel.sharePct}% stay in hotels; ${hotel.nights} nights; ${hotel.guestsPerRoom} guests/room → ${formatIclcaNumber(hotel.roomNights, 1)} room-nights`,
+      note: 'Assumes all out-of-town participants stay in hotels and Shanghai-local participants do not.',
+    },
+    {
+      label: 'Venue electricity',
+      value:
+        venue.source === 'actual'
+          ? `Actual input: ${formatIclcaNumber(venue.kwh, 1)} kWh`
+          : `Estimated ${formatIclcaNumber(venue.kwh, 1)} kWh (${venue.benchmarkKwhPerAttendeeDay} kWh × ${participants} attendees × ${data.event.coreDays} core days)`,
+      note: 'No metered venue electricity was available; the benchmark is from a comparable academic conference.',
+    },
+    {
+      label: 'Meals',
+      value: `${catering.lunchMeals} lunches (${input.meals.lunchStyle}), ${catering.galaMeals} gala dinners (${input.meals.galaStyle}), ${catering.coffeeBreaks} coffee-break servings`,
+      note: 'Assumes all participants attended each listed meal; hotel breakfasts are excluded.',
+    },
+    {
+      label: 'Shuttle and tour coaches',
+      value: `${shuttle.busKm} coach-km; ${shuttle.passengersPerCoach} passengers/coach → ${formatIclcaNumber(shuttle.passengerKm)} passenger-km`,
+      note: 'Approximation from published hotel and tour shuttle loops; exact routes and loads are unknown.',
+    },
+    {
+      label: 'Materials and waste',
+      value: `${materialsWaste.perAttendeeKgCO2e} kgCO2e/person × ${participantLabel} = ${formatIclcaNumber(materialsWaste.kg, 1)} kgCO2e`,
+      note: 'Comparable-conference benchmark: 0.3 printing/paper + 2.3 swag + 0.5 waste; no ICLCA-specific data.',
+    },
+    {
+      label: 'Flight factors',
+      value: 'DEFRA 2025 economy factors with radiative forcing',
+      note: 'Radiative forcing captures non-CO2 high-altitude effects; no cabin-class data were available.',
+    },
+  ];
+
+  return {
+    schemaVersion: '1.0',
+    mode: 'iclca2026',
+    status: data.status ?? 'ASSUMPTION-BASED-SCREENING',
+    calculatedAt: new Date().toISOString(),
+    factorSetVersion: data.factorSetVersion,
+    event: { ...data.event },
+    methodology: data.methodology,
+    participants: {
+      total: participants,
+      local: localParticipants,
+      outOfTown: outOfTownParticipants,
+    },
+    inputs: {
+      travel: travel.map(({ zone, count, roundTripKm, mode }) => ({ zone, count, roundTripKm, mode })),
+      hotel: {
+        sharePct: hotel.sharePct,
+        nights: hotel.nights,
+        guestsPerRoom: hotel.guestsPerRoom,
+      },
+      venue: { actualKwh: venue.actualKwh },
+      meals: { lunchStyle: input.meals.lunchStyle, galaStyle: input.meals.galaStyle },
+      shuttle: {
+        busKm: shuttle.busKm,
+        passengersPerCoach: shuttle.passengersPerCoach,
+      },
+      materialsWaste: { perAttendeeKgCO2e: materialsWaste.perAttendeeKgCO2e },
+    },
+    results: {
+      totalKgCO2e: round(totalKgCO2e, 10),
+      totalTonnesCO2e: round(totalKgCO2e / 1000, 10),
+      perAttendeeKgCO2e: round(totalKgCO2e / participants, 10),
+      perAttendeeCoreDayKgCO2e: round(
+        totalKgCO2e / (participants * data.event.coreDays),
+        10
+      ),
+      coreDays: data.event.coreDays,
+      byCategory,
+      byScope: {
+        scope1KgCO2e: 0,
+        scope2KgCO2e: round(venue.kg, 10),
+        scope3KgCO2e: round(totalKgCO2e - venue.kg, 10),
+      },
+      travel: {
+        totalKg: round(travelKg, 10),
+        totalPassengerKm: travel.reduce((sum, zone) => sum + zone.count * zone.roundTripKm, 0),
+        byZone: travel.map((zone) => ({
+          key: zone.zone,
+          label: zone.label,
+          count: zone.count,
+          roundTripKm: zone.roundTripKm,
+          mode: zone.mode,
+          flightClass: zone.flightClass,
+          factor: zone.factor,
+          kg: round(zone.kg, 10),
+        })),
+      },
+      accommodation: {
+        roomNights: round(hotel.roomNights, 6),
+        factorKgPerRoomNight: hotel.factorKgPerRoomNight,
+        kg: round(hotel.kg, 10),
+      },
+      venue: {
+        kwh: round(venue.kwh, 6),
+        source: venue.source,
+        actualKwh: venue.actualKwh,
+        benchmarkKwhPerAttendeeDay: venue.benchmarkKwhPerAttendeeDay,
+        factorKgPerKwh: venue.factorKgPerKwh,
+        kg: round(venue.kg, 10),
+      },
+      catering: {
+        lunchStyle: input.meals.lunchStyle,
+        galaStyle: input.meals.galaStyle,
+        lunchMeals: catering.lunchMeals,
+        galaMeals: catering.galaMeals,
+        coffeeBreaks: catering.coffeeBreaks,
+        lunchKg: round(catering.lunchKg, 10),
+        galaKg: round(catering.galaKg, 10),
+        coffeeKg: round(catering.coffeeKg, 10),
+        kg: round(catering.kg, 10),
+      },
+      shuttle: {
+        busKm: shuttle.busKm,
+        passengersPerCoach: shuttle.passengersPerCoach,
+        passengerKm: shuttle.passengerKm,
+        factorKgPerPassengerKm: shuttle.factorKgPerPassengerKm,
+        kg: round(shuttle.kg, 10),
+      },
+      materialsWaste: {
+        perAttendeeKgCO2e: materialsWaste.perAttendeeKgCO2e,
+        participants: materialsWaste.participants,
+        kg: round(materialsWaste.kg, 10),
+      },
+    },
+    actions,
+    assumptions,
+    facts: data.facts.map((fact) => ({ ...fact, sourceIds: [...fact.sourceIds] })),
+    sources: data.sources.map((source) => ({ ...source })),
+    dataGaps: [...data.dataGaps],
+    exclusions: [...data.exclusions],
+  };
+}
+
+function iclca2026ToCsv(report) {
+  if (!report || report.mode !== 'iclca2026' || !report.results) {
+    throw new Error('An ICLCA 2026 report is required');
+  }
+  const rows = [['Section', 'Metric', 'Value', 'Unit', 'Details']];
+  const r = report.results;
+  const categoryEntries = Object.entries(r.byCategory);
+
+  rows.push(
+    ['Summary', 'Total footprint', r.totalTonnesCO2e, 'tCO2e', `Assumption-based screening estimate for ${report.event.shortName}`],
+    ['Summary', 'Per attendee', r.perAttendeeKgCO2e, 'kgCO2e', `${report.participants.total} participants`],
+    ['Summary', 'Per attendee per core conference day', r.perAttendeeCoreDayKgCO2e, 'kgCO2e', `${report.event.coreDays} core conference days`],
+    ['Summary', 'Participants', report.participants.total, 'people', `${report.participants.local} local; ${report.participants.outOfTown} out-of-town`],
+    ['Scope', 'Scope 2 - purchased venue electricity', round(r.byScope.scope2KgCO2e / 1000, 10), 'tCO2e', 'Location-based Shanghai grid factor'],
+    ['Scope', 'Scope 3 - travel, stay, catering, shuttle and materials/waste', round(r.byScope.scope3KgCO2e / 1000, 10), 'tCO2e', 'Event-attributable screening boundary']
+  );
+  for (const [, category] of categoryEntries) {
+    rows.push([
+      'Category',
+      category.label,
+      category.tonnes,
+      'tCO2e',
+      `${category.sharePct}% of total`,
+    ]);
+  }
+  for (const zone of r.travel.byZone) {
+    rows.push([
+      'Travel zone',
+      zone.label,
+      round(zone.kg / 1000, 10),
+      'tCO2e',
+      `${zone.count} people; ${zone.mode}; ${zone.roundTripKm} km round trip`,
+    ]);
+  }
+  rows.push(
+    ['Detail', 'Hotel room-nights', r.accommodation.roomNights, 'room-nights', `${r.accommodation.factorKgPerRoomNight} kgCO2e per room-night`],
+    ['Detail', 'Venue electricity', r.venue.kwh, 'kWh', r.venue.source === 'actual' ? 'Actual input' : 'Estimated using benchmark'],
+    ['Detail', 'Shuttle and tour passenger-km', r.shuttle.passengerKm, 'passenger-km', `${r.shuttle.factorKgPerPassengerKm} kgCO2e per passenger-km`],
+    ['Detail', 'Lunches served', r.catering.lunchMeals, 'meals', `${r.catering.lunchStyle} style`],
+    ['Detail', 'Gala dinners served', r.catering.galaMeals, 'meals', `${r.catering.galaStyle} style`],
+    ['Detail', 'Coffee-break servings', r.catering.coffeeBreaks, 'servings', '4 coffee/tea breaks']
+  );
+  for (const action of report.actions) {
+    rows.push(['Action', action.title, action.savingTonnes, 'tCO2e', action.detail]);
+  }
+  for (const assumption of report.assumptions) {
+    rows.push(['Assumption', assumption.label, assumption.value, '', assumption.note]);
+  }
+  for (const fact of report.facts) {
+    rows.push(['Known fact', fact.label, fact.value, '', fact.sourceIds.join(', ')]);
+  }
+  for (const gap of report.dataGaps) {
+    rows.push(['Data gap', gap, '', '', '']);
+  }
+  for (const exclusion of report.exclusions) {
+    rows.push(['Not included', exclusion, '', '', '']);
+  }
+  rows.push(['Methodology', 'Method and boundary', report.methodology, '', '']);
+  for (const source of report.sources) {
+    rows.push([
+      'Source',
+      source.title,
+      source.url,
+      '',
+      `${source.publisher ?? ''}${source.note ? ` — ${source.note}` : ''}`,
+    ]);
+  }
+  return rows.map((row) => row.map(csvCell).join(',')).join('\n');
+}
+
 
   // --- src/app.js ---
 
@@ -1274,10 +2332,12 @@ function sedgToCsv(report) {
 let factorSet = null;
 let tier1 = null;
 let sedg = null;
+let iclca2026 = null;
 let lastReport = null;
 let lastTier1Report = null;
 let lastTier1Input = null;
 let lastSedgReport = null;
+let lastIclcaReport = null;
 
 const el = {
   badge: document.getElementById('factor-badge'),
@@ -1303,6 +2363,7 @@ const el = {
   exportCsvBtn: document.getElementById('export-csv-btn'),
   printBtn: document.getElementById('print-btn'),
   // Tabs
+  tabIclca: document.getElementById('tab-iclca'),
   tabTier1: document.getElementById('tab-tier1'),
   tabTier2: document.getElementById('tab-tier2'),
   tabSedg: document.getElementById('tab-sedg'),
@@ -1371,6 +2432,50 @@ const el = {
   sedgPrintBtn: document.getElementById('sedg-print-btn'),
   sedgFactorVersion: document.getElementById('sedg-factor-version'),
   sedgObservedOn: document.getElementById('sedg-observed-on'),
+  // ICLCA 2026 event case study
+  iclcaCard: document.getElementById('iclca-card'),
+  iclcaForm: document.getElementById('iclca-form'),
+  iclcaEventLine: document.getElementById('iclca-event-line'),
+  iclcaEventFacts: document.getElementById('iclca-event-facts'),
+  iclcaTravelRows: document.getElementById('iclca-travel-rows'),
+  iclcaParticipantSummary: document.getElementById('iclca-participant-summary'),
+  iclcaHotelShare: document.getElementById('iclca-hotel-share'),
+  iclcaHotelNights: document.getElementById('iclca-hotel-nights'),
+  iclcaHotelRoomSharing: document.getElementById('iclca-hotel-room-sharing'),
+  iclcaHotelSummary: document.getElementById('iclca-hotel-summary'),
+  iclcaVenueKwh: document.getElementById('iclca-venue-kwh'),
+  iclcaVenueSummary: document.getElementById('iclca-venue-summary'),
+  iclcaLunchStyle: document.getElementById('iclca-lunch-style'),
+  iclcaGalaStyle: document.getElementById('iclca-gala-style'),
+  iclcaMealSummary: document.getElementById('iclca-meal-summary'),
+  iclcaShuttleKm: document.getElementById('iclca-shuttle-km'),
+  iclcaShuttleOccupancy: document.getElementById('iclca-shuttle-occupancy'),
+  iclcaShuttleSummary: document.getElementById('iclca-shuttle-summary'),
+  iclcaMaterialsPerAttendee: document.getElementById('iclca-materials-per-attendee'),
+  iclcaMaterialsSummary: document.getElementById('iclca-materials-summary'),
+  iclcaCalculateBtn: document.getElementById('iclca-calculate-btn'),
+  iclcaResetBtn: document.getElementById('iclca-reset-btn'),
+  iclcaReport: document.getElementById('iclca-report'),
+  iclcaReportTitle: document.getElementById('iclca-report-title'),
+  iclcaReportMeta: document.getElementById('iclca-report-meta'),
+  iclcaStatTotal: document.getElementById('iclca-stat-total'),
+  iclcaStatPerAttendee: document.getElementById('iclca-stat-per-attendee'),
+  iclcaStatPerDay: document.getElementById('iclca-stat-per-day'),
+  iclcaStatTravelShare: document.getElementById('iclca-stat-travel-share'),
+  iclcaCategoryChart: document.getElementById('iclca-category-chart'),
+  iclcaCategoryTableBody: document.getElementById('iclca-category-table-body'),
+  iclcaTravelChart: document.getElementById('iclca-travel-chart'),
+  iclcaActionList: document.getElementById('iclca-action-list'),
+  iclcaKnownFacts: document.getElementById('iclca-known-facts'),
+  iclcaAssumptions: document.getElementById('iclca-assumptions'),
+  iclcaDataGaps: document.getElementById('iclca-data-gaps'),
+  iclcaExclusions: document.getElementById('iclca-exclusions'),
+  iclcaMethodology: document.getElementById('iclca-methodology'),
+  iclcaSources: document.getElementById('iclca-sources'),
+  iclcaExportCsvBtn: document.getElementById('iclca-export-csv-btn'),
+  iclcaExportJsonBtn: document.getElementById('iclca-export-json-btn'),
+  iclcaPrintBtn: document.getElementById('iclca-print-btn'),
+  iclcaEditBtn: document.getElementById('iclca-edit-btn'),
 };
 
 function showError(message) {
@@ -1384,22 +2489,29 @@ function clearError() {
 }
 
 function setMode(mode) {
+  const isIclca = mode === 'iclca';
   const isTier1 = mode === 'tier1';
   const isTier2 = mode === 'tier2';
   const isSedg = mode === 'sedg';
+  el.tabIclca.classList.toggle('active', isIclca);
   el.tabTier1.classList.toggle('active', isTier1);
   el.tabTier2.classList.toggle('active', isTier2);
   el.tabSedg.classList.toggle('active', isSedg);
+  el.tabIclca.setAttribute('aria-pressed', String(isIclca));
   el.tabTier1.setAttribute('aria-pressed', String(isTier1));
   el.tabTier2.setAttribute('aria-pressed', String(isTier2));
   el.tabSedg.setAttribute('aria-pressed', String(isSedg));
+  el.iclcaCard.hidden = !isIclca;
+  el.iclcaReport.hidden = !isIclca || !lastIclcaReport;
   el.tier1Card.hidden = !isTier1;
   el.tier1Report.hidden = !isTier1 || !lastTier1Report;
   el.inputCard.hidden = !isTier2;
   el.reportSection.hidden = !isTier2 || !lastReport;
   el.sedgCard.hidden = !isSedg;
   el.sedgReport.hidden = !isSedg || !lastSedgReport;
-  if (mode === 'sedg' && sedg) {
+  if (mode === 'iclca' && iclca2026) {
+    el.badge.textContent = `ICLCA 2026 · ${iclca2026.factorSetVersion}`;
+  } else if (mode === 'sedg' && sedg) {
     el.badge.textContent = `SEDG factors: ${sedg.factorSetVersion}`;
   } else if (factorSet) {
     el.badge.textContent = `Dataset: ${factorSet.factorSetVersion} (${factorSet.region})`;
@@ -2418,19 +3530,644 @@ function wireSedgForm() {
   el.sedgPrintBtn.addEventListener('click', () => window.print());
 }
 
+// --- ICLCA 2026 event case study ---
+
+const ICLCA_CATEGORY_COLORS = {
+  travel: '#0f766e',
+  accommodation: '#2563eb',
+  venue: '#d97706',
+  catering: '#7c3aed',
+  shuttle: '#0891b2',
+  materialsWaste: '#64748b',
+};
+
+const ICLCA_ZONE_COLORS = ['#0f766e', '#2563eb', '#d97706', '#7c3aed', '#0891b2', '#64748b'];
+
+function formatIclcaTonnes(value) {
+  if (!Number.isFinite(value)) return '—';
+  return Number(value).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+function formatIclcaKg(value) {
+  if (!Number.isFinite(value)) return '—';
+  return Number(value).toLocaleString('en-US', { maximumFractionDigits: 1 });
+}
+
+function formatIclcaPct(value) {
+  if (!Number.isFinite(value)) return '—';
+  return `${Number(value).toFixed(1)}%`;
+}
+
+function formatIclcaFormNumber(value, digits = 1) {
+  if (!Number.isFinite(value)) return '—';
+  return Number(value).toLocaleString('en-US', { maximumFractionDigits: digits });
+}
+
+function previewNumber(inputEl) {
+  const raw = inputEl.value.trim();
+  return raw === '' ? null : Number(raw);
+}
+
+function fillIclcaMealSelect(select, table, selected) {
+  select.replaceChildren();
+  for (const [key, factor] of Object.entries(table)) {
+    addNativeOption(
+      select,
+      key,
+      `${factor.label} (${formatIclcaFormNumber(factor.value, 2)} kgCO2e/meal)`
+    );
+  }
+  select.value = selected;
+}
+
+function createIclcaTravelRow(zoneDef, values) {
+  const row = document.createElement('div');
+  row.className = 'iclca-travel-row';
+  row.dataset.zone = zoneDef.key;
+
+  const zoneCell = document.createElement('div');
+  zoneCell.className = 'iclca-travel-zone';
+  const zoneName = document.createElement('strong');
+  zoneName.textContent = zoneDef.label;
+  const zoneNote = document.createElement('small');
+  zoneNote.textContent = zoneDef.note;
+  zoneCell.append(zoneName, zoneNote);
+
+  const countField = document.createElement('label');
+  countField.className = 'iclca-travel-field';
+  const countLabel = document.createElement('span');
+  countLabel.className = 'iclca-travel-field-label';
+  countLabel.textContent = 'People';
+  const countInput = document.createElement('input');
+  countInput.type = 'number';
+  countInput.min = '0';
+  countInput.step = '1';
+  countInput.inputMode = 'numeric';
+  countInput.className = 'iclca-travel-count';
+  countInput.value = String(values.count);
+  countInput.setAttribute('aria-label', `${zoneDef.label}: participants`);
+  countField.append(countLabel, countInput);
+
+  const distanceField = document.createElement('label');
+  distanceField.className = 'iclca-travel-field';
+  const distanceLabel = document.createElement('span');
+  distanceLabel.className = 'iclca-travel-field-label';
+  distanceLabel.textContent = 'Round-trip km';
+  const distanceInput = document.createElement('input');
+  distanceInput.type = 'number';
+  distanceInput.min = '0';
+  distanceInput.step = 'any';
+  distanceInput.inputMode = 'decimal';
+  distanceInput.className = 'iclca-travel-distance';
+  distanceInput.value = String(values.roundTripKm);
+  distanceInput.setAttribute('aria-label', `${zoneDef.label}: round-trip kilometres`);
+  distanceField.append(distanceLabel, distanceInput);
+
+  const modeField = document.createElement('label');
+  modeField.className = 'iclca-travel-field';
+  const modeLabel = document.createElement('span');
+  modeLabel.className = 'iclca-travel-field-label';
+  modeLabel.textContent = 'How they travel';
+  const modeSelect = document.createElement('select');
+  modeSelect.className = 'iclca-travel-mode';
+  modeSelect.setAttribute('aria-label', `${zoneDef.label}: travel mode`);
+  for (const [mode, label] of [
+    ['air', 'Flight'],
+    ['rail', 'Rail'],
+    ['none', 'No travel'],
+  ]) {
+    addNativeOption(modeSelect, mode, label);
+  }
+  modeSelect.value = values.mode;
+  modeField.append(modeLabel, modeSelect);
+
+  row.append(zoneCell, countField, distanceField, modeField);
+  return row;
+}
+
+function renderIclcaEventFacts() {
+  const fragment = document.createDocumentFragment();
+  for (const fact of iclca2026.facts) {
+    const card = document.createElement('div');
+    card.className = 'iclca-fact';
+    const label = document.createElement('small');
+    label.textContent = fact.label;
+    const value = document.createElement('strong');
+    value.textContent = fact.value;
+    card.append(label, value);
+    fragment.appendChild(card);
+  }
+  el.iclcaEventFacts.replaceChildren(fragment);
+}
+
+function initIclcaForm() {
+  const defaults = defaultIclca2026Input(iclca2026);
+  el.iclcaEventLine.textContent =
+    `${iclca2026.event.name} · ${iclca2026.event.dates} · ${iclca2026.event.city}, ${iclca2026.event.country}`;
+  renderIclcaEventFacts();
+
+  const valuesByZone = new Map(defaults.travel.map((zone) => [zone.zone, zone]));
+  const fragment = document.createDocumentFragment();
+  for (const zoneDef of iclca2026.scenario.travel) {
+    fragment.appendChild(createIclcaTravelRow(zoneDef, valuesByZone.get(zoneDef.key)));
+  }
+  el.iclcaTravelRows.replaceChildren(fragment);
+
+  fillIclcaMealSelect(
+    el.iclcaLunchStyle,
+    iclca2026.factors.meals.lunch,
+    defaults.meals.lunchStyle
+  );
+  fillIclcaMealSelect(
+    el.iclcaGalaStyle,
+    iclca2026.factors.meals.gala,
+    defaults.meals.galaStyle
+  );
+
+  el.iclcaHotelShare.value = String(defaults.hotel.sharePct);
+  el.iclcaHotelNights.value = String(defaults.hotel.nights);
+  el.iclcaHotelRoomSharing.value = String(defaults.hotel.guestsPerRoom);
+  el.iclcaVenueKwh.value = defaults.venue.actualKwh === null ? '' : String(defaults.venue.actualKwh);
+  el.iclcaShuttleKm.value = String(defaults.shuttle.busKm);
+  el.iclcaShuttleOccupancy.value = String(defaults.shuttle.passengersPerCoach);
+  el.iclcaMaterialsPerAttendee.value = String(
+    defaults.materialsWaste.perAttendeeKgCO2e
+  );
+  el.iclcaReport.hidden = true;
+  updateIclcaFormSummary();
+}
+
+function updateIclcaFormSummary() {
+  const localZones = new Set(
+    iclca2026.scenario.travel.filter((zone) => zone.local).map((zone) => zone.key)
+  );
+  const rows = [...el.iclcaTravelRows.querySelectorAll('.iclca-travel-row')];
+  let participants = 0;
+  let local = 0;
+  let participantsValid = rows.length > 0;
+
+  for (const row of rows) {
+    const count = previewNumber(row.querySelector('.iclca-travel-count'));
+    if (!Number.isInteger(count) || count < 0) {
+      participantsValid = false;
+      break;
+    }
+    participants += count;
+    if (localZones.has(row.dataset.zone)) local += count;
+  }
+  if (participantsValid && participants <= 0) participantsValid = false;
+  const outOfTown = participants - local;
+
+  el.iclcaParticipantSummary.textContent = participantsValid
+    ? `Scenario total: ${formatIclcaFormNumber(participants)} participants · ${formatIclcaFormNumber(local)} local · ${formatIclcaFormNumber(outOfTown)} out-of-town.`
+    : 'Enter whole, non-negative participant counts to preview the scenario.';
+
+  const share = previewNumber(el.iclcaHotelShare);
+  const nights = previewNumber(el.iclcaHotelNights);
+  const guests = previewNumber(el.iclcaHotelRoomSharing);
+  const hotelValid =
+    Number.isFinite(share) &&
+    share >= 0 &&
+    share <= 100 &&
+    Number.isFinite(nights) &&
+    nights >= 0 &&
+    Number.isFinite(guests) &&
+    guests > 0;
+  if (participantsValid && hotelValid) {
+    const roomNights = (outOfTown * share * nights) / (100 * guests);
+    el.iclcaHotelSummary.textContent =
+      `Approx. ${formatIclcaFormNumber(roomNights)} room-nights from ${formatIclcaFormNumber(outOfTown)} out-of-town guests (${formatIclcaFormNumber(share)}% staying, ${formatIclcaFormNumber(nights)} nights, ${formatIclcaFormNumber(guests, 2)} guests per room).`;
+  } else {
+    el.iclcaHotelSummary.textContent =
+      'Enter valid hotel assumptions and participant counts to preview room-nights.';
+  }
+
+  const actualKwh = previewNumber(el.iclcaVenueKwh);
+  if (actualKwh !== null && Number.isFinite(actualKwh) && actualKwh >= 0) {
+    el.iclcaVenueSummary.textContent = `Using actual venue electricity: ${formatIclcaFormNumber(actualKwh)} kWh.`;
+  } else if (participantsValid) {
+    const estimatedKwh =
+      participants * iclca2026.event.coreDays * iclca2026.factors.venueBenchmark.value;
+    el.iclcaVenueSummary.textContent =
+      `Estimated ${formatIclcaFormNumber(estimatedKwh)} kWh (${iclca2026.factors.venueBenchmark.value} kWh × ${formatIclcaFormNumber(participants)} attendees × ${iclca2026.event.coreDays} core days).`;
+  } else {
+    el.iclcaVenueSummary.textContent =
+      'Enter participant counts to estimate venue electricity.';
+  }
+
+  const { lunchDays, galaDinners, coffeeBreaks } = iclca2026.event.mealCounts;
+  el.iclcaMealSummary.textContent = participantsValid
+    ? `Meals: ${formatIclcaFormNumber(participants * lunchDays)} lunches · ${formatIclcaFormNumber(participants * galaDinners)} gala dinners · ${formatIclcaFormNumber(participants * coffeeBreaks)} coffee-break servings.`
+    : 'Enter participant counts to preview meal quantities.';
+
+  const busKm = previewNumber(el.iclcaShuttleKm);
+  const passengers = previewNumber(el.iclcaShuttleOccupancy);
+  if (Number.isFinite(busKm) && busKm >= 0 && Number.isFinite(passengers) && passengers > 0) {
+    el.iclcaShuttleSummary.textContent =
+      `Coach travel: ${formatIclcaFormNumber(busKm)} km × ${formatIclcaFormNumber(passengers)} passengers = ${formatIclcaFormNumber(busKm * passengers)} passenger-km.`;
+  } else {
+    el.iclcaShuttleSummary.textContent =
+      'Enter a non-negative coach distance and a positive passenger load to preview bus travel.';
+  }
+
+  const perAttendee = previewNumber(el.iclcaMaterialsPerAttendee);
+  if (participantsValid && Number.isFinite(perAttendee) && perAttendee >= 0) {
+    el.iclcaMaterialsSummary.textContent =
+      `Materials & waste: ${formatIclcaFormNumber(perAttendee, 2)} kgCO2e × ${formatIclcaFormNumber(participants)} attendees = ${formatIclcaFormNumber(participants * perAttendee)} kgCO2e.`;
+  } else {
+    el.iclcaMaterialsSummary.textContent =
+      'Enter participant counts and a non-negative per-attendee value to preview materials and waste.';
+  }
+}
+
+function collectIclcaInput() {
+  const travel = [...el.iclcaTravelRows.querySelectorAll('.iclca-travel-row')].map((row) => ({
+    zone: row.dataset.zone,
+    count: numberValue(row.querySelector('.iclca-travel-count')),
+    roundTripKm: numberValue(row.querySelector('.iclca-travel-distance')),
+    mode: row.querySelector('.iclca-travel-mode').value,
+  }));
+  return {
+    travel,
+    hotel: {
+      sharePct: numberValue(el.iclcaHotelShare),
+      nights: numberValue(el.iclcaHotelNights),
+      guestsPerRoom: numberValue(el.iclcaHotelRoomSharing),
+    },
+    venue: { actualKwh: optionalNumberValue(el.iclcaVenueKwh) },
+    meals: {
+      lunchStyle: el.iclcaLunchStyle.value,
+      galaStyle: el.iclcaGalaStyle.value,
+    },
+    shuttle: {
+      busKm: numberValue(el.iclcaShuttleKm),
+      passengersPerCoach: numberValue(el.iclcaShuttleOccupancy),
+    },
+    materialsWaste: {
+      perAttendeeKgCO2e: numberValue(el.iclcaMaterialsPerAttendee),
+    },
+  };
+}
+
+function resetIclcaForm() {
+  clearError();
+  lastIclcaReport = null;
+  el.iclcaReport.hidden = true;
+  initIclcaForm();
+}
+
+function handleIclcaSubmit(event) {
+  event.preventDefault();
+  clearError();
+
+  try {
+    const input = collectIclcaInput();
+    lastIclcaReport = calculateIclca2026(input, iclca2026);
+    setMode('iclca');
+    renderIclcaReport(lastIclcaReport);
+    el.iclcaReport.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) {
+    lastIclcaReport = null;
+    el.iclcaReport.hidden = true;
+    showError(err.message);
+    el.error.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function renderIclcaBarChart(container, entries, { ariaLabel, showShare = false }) {
+  const visible = entries.filter((entry) => entry.value > 0);
+  if (visible.length === 0) {
+    const message = document.createElement('p');
+    message.className = 'chart-empty';
+    message.textContent = 'No emissions in this category for the current scenario.';
+    container.replaceChildren(message);
+    return;
+  }
+
+  const rowHeight = 30;
+  const labelWidth = 200;
+  const barLeft = labelWidth + 8;
+  const barMax = 300;
+  const valueWidth = 150;
+  const width = barLeft + barMax + valueWidth + 12;
+  const height = visible.length * rowHeight + 6;
+  const max = Math.max(...visible.map((entry) => entry.value));
+  const svg = createSvgNode('svg', {
+    viewBox: `0 0 ${width} ${height}`,
+    width: '100%',
+    role: 'img',
+    'aria-label': ariaLabel,
+  });
+
+  visible.forEach((entry, index) => {
+    const y = index * rowHeight + 4;
+    const label = createSvgNode('text', {
+      x: 0,
+      y: y + 14,
+      'font-size': 12,
+      fill: '#475569',
+    });
+    label.appendChild(createSvgNode('title', {}, entry.label));
+    label.appendChild(document.createTextNode(truncateLabel(entry.label, 33)));
+    svg.appendChild(label);
+
+    const barLength = Math.max(2, Math.round((entry.value / max) * barMax));
+    svg.appendChild(
+      createSvgNode('rect', {
+        x: barLeft,
+        y,
+        width: barLength,
+        height: 20,
+        rx: 3,
+        fill: entry.color,
+      })
+    );
+    const valueText = showShare && entry.detail
+      ? `${formatIclcaTonnes(entry.value)} t (${entry.detail})`
+      : `${formatIclcaTonnes(entry.value)} t`;
+    svg.appendChild(
+      createSvgNode(
+        'text',
+        {
+          x: barLeft + barLength + 6,
+          y: y + 15,
+          'font-size': 11,
+          fill: '#0f172a',
+        },
+        valueText
+      )
+    );
+  });
+  container.replaceChildren(svg);
+}
+
+function renderIclcaActions(report) {
+  const fragment = document.createDocumentFragment();
+  const sections = [
+    ['Biggest levers', report.actions.filter((action) => action.tier === 'major')],
+    ['Operational quick wins', report.actions.filter((action) => action.tier === 'quick')],
+  ];
+  let count = 0;
+
+  for (const [label, actions] of sections) {
+    if (actions.length === 0) continue;
+    count += actions.length;
+    const heading = document.createElement('div');
+    heading.className = 'action-tier';
+    heading.textContent = label;
+    fragment.appendChild(heading);
+    for (const action of actions) {
+      const item = document.createElement('div');
+      item.className = 'action-item';
+      const copy = document.createElement('div');
+      const title = document.createElement('h4');
+      title.textContent = action.title;
+      const detail = document.createElement('p');
+      detail.textContent = action.detail;
+      copy.append(title, detail);
+      const saving = document.createElement('div');
+      saving.className = 'action-saving';
+      saving.textContent = `Save ${formatIclcaTonnes(action.savingTonnes)} tCO2e`;
+      const small = document.createElement('small');
+      small.textContent = 'indicative saving';
+      saving.appendChild(small);
+      item.append(copy, saving);
+      const wrapper = document.createElement('div');
+      wrapper.className = 'action-wrap';
+      wrapper.appendChild(item);
+      fragment.appendChild(wrapper);
+    }
+  }
+
+  if (count === 0) {
+    const message = document.createElement('p');
+    message.className = 'chart-empty';
+    message.textContent = 'No quantified actions are available for the current scenario.';
+    fragment.appendChild(message);
+  }
+  el.iclcaActionList.replaceChildren(fragment);
+}
+
+function renderIclcaFacts(report) {
+  const sourceNumbers = new Map(
+    report.sources.map((source, index) => [source.id, index + 1])
+  );
+  const fragment = document.createDocumentFragment();
+  for (const fact of report.facts) {
+    const li = document.createElement('li');
+    const label = document.createElement('strong');
+    label.textContent = `${fact.label}: `;
+    li.appendChild(label);
+    li.appendChild(document.createTextNode(fact.value));
+    if (fact.sourceIds?.length) {
+      const sup = document.createElement('sup');
+      fact.sourceIds.forEach((sourceId, index) => {
+        if (index > 0) sup.appendChild(document.createTextNode(','));
+        const number = sourceNumbers.get(sourceId);
+        if (number) {
+          const link = document.createElement('a');
+          link.href = `#iclca-source-${sourceId}`;
+          link.textContent = `[${number}]`;
+          sup.appendChild(link);
+        }
+      });
+      li.append(' ', sup);
+    }
+    fragment.appendChild(li);
+  }
+  el.iclcaKnownFacts.replaceChildren(fragment);
+
+  const assumptions = document.createDocumentFragment();
+  for (const assumption of report.assumptions) {
+    const li = document.createElement('li');
+    const label = document.createElement('strong');
+    label.textContent = `${assumption.label}: `;
+    li.appendChild(label);
+    li.appendChild(document.createTextNode(assumption.value));
+    if (assumption.note) {
+      const note = document.createElement('span');
+      note.className = 'subtle';
+      note.textContent = ` ${assumption.note}`;
+      li.appendChild(note);
+    }
+    assumptions.appendChild(li);
+  }
+  el.iclcaAssumptions.replaceChildren(assumptions);
+
+  const gaps = document.createDocumentFragment();
+  for (const gap of report.dataGaps) {
+    const li = document.createElement('li');
+    li.textContent = gap;
+    gaps.appendChild(li);
+  }
+  el.iclcaDataGaps.replaceChildren(gaps);
+
+  const exclusions = document.createDocumentFragment();
+  for (const exclusion of report.exclusions) {
+    const li = document.createElement('li');
+    li.textContent = exclusion;
+    exclusions.appendChild(li);
+  }
+  el.iclcaExclusions.replaceChildren(exclusions);
+}
+
+function renderIclcaSources(report) {
+  const fragment = document.createDocumentFragment();
+  for (const source of report.sources) {
+    const li = document.createElement('li');
+    li.id = `iclca-source-${source.id}`;
+    const title = document.createElement('span');
+    title.className = 'iclca-source-title';
+    title.textContent = source.title;
+    li.appendChild(title);
+    li.appendChild(document.createElement('br'));
+    const meta = document.createElement('span');
+    meta.className = 'iclca-source-meta';
+    meta.textContent = `${source.publisher ?? 'Publisher not stated'}${source.accessed ? ` · accessed ${source.accessed}` : ''}`;
+    li.appendChild(meta);
+    li.appendChild(document.createElement('br'));
+    const link = document.createElement('a');
+    link.className = 'iclca-source-url';
+    link.href = source.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = source.url;
+    li.appendChild(link);
+    if (source.note) {
+      const note = document.createElement('div');
+      note.className = 'subtle';
+      note.textContent = source.note;
+      li.appendChild(note);
+    }
+    fragment.appendChild(li);
+  }
+  el.iclcaSources.replaceChildren(fragment);
+}
+
+function renderIclcaReport(report) {
+  const r = report.results;
+  el.iclcaReportTitle.textContent = `${report.event.shortName} Event Carbon Snapshot`;
+  el.iclcaReportMeta.textContent =
+    `${report.event.dates} · ${report.event.city}, ${report.event.country} · ` +
+    `${report.participants.total} participants included (published reports: more than ${report.event.reportedParticipants} from ${report.event.countries} countries) · ` +
+    `Factor set: ${report.factorSetVersion} · Calculated: ${formatReportDate(report.calculatedAt)}`;
+
+  el.iclcaStatTotal.textContent = formatIclcaTonnes(r.totalKgCO2e / 1000);
+  el.iclcaStatPerAttendee.textContent = formatIclcaKg(r.perAttendeeKgCO2e);
+  el.iclcaStatPerDay.textContent = formatIclcaKg(r.perAttendeeCoreDayKgCO2e);
+  el.iclcaStatTravelShare.textContent = formatIclcaPct(r.byCategory.travel.sharePct);
+
+  const categoryEntries = Object.entries(r.byCategory)
+    .map(([key, category]) => ({
+      label: category.label,
+      value: category.kg / 1000,
+      color: ICLCA_CATEGORY_COLORS[key],
+      detail: `${category.sharePct.toFixed(1)}%`,
+    }))
+    .sort((a, b) => b.value - a.value);
+  renderIclcaBarChart(el.iclcaCategoryChart, categoryEntries, {
+    ariaLabel: 'ICLCA 2026 emissions by category in tonnes of CO2 equivalent',
+    showShare: true,
+  });
+
+  const tableFragment = document.createDocumentFragment();
+  for (const [key, category] of Object.entries(r.byCategory).sort(
+    (a, b) => b[1].kg - a[1].kg
+  )) {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.textContent = category.label;
+    const tonnes = document.createElement('td');
+    tonnes.className = 'num';
+    tonnes.textContent = formatIclcaTonnes(category.kg / 1000);
+    const share = document.createElement('td');
+    share.className = 'num';
+    share.textContent = formatIclcaPct(category.sharePct);
+    tr.append(th, tonnes, share);
+    tableFragment.appendChild(tr);
+  }
+  const totalRow = document.createElement('tr');
+  totalRow.className = 'total-row';
+  const totalLabel = document.createElement('th');
+  totalLabel.scope = 'row';
+  totalLabel.textContent = 'Total';
+  const totalValue = document.createElement('td');
+  totalValue.className = 'num';
+  totalValue.textContent = formatIclcaTonnes(r.totalKgCO2e / 1000);
+  const totalShare = document.createElement('td');
+  totalShare.className = 'num';
+  totalShare.textContent = '100.0%';
+  totalRow.append(totalLabel, totalValue, totalShare);
+  tableFragment.appendChild(totalRow);
+  el.iclcaCategoryTableBody.replaceChildren(tableFragment);
+
+  const travelEntries = r.travel.byZone
+    .map((zone, index) => ({
+      label: zone.label,
+      value: zone.kg / 1000,
+      color: ICLCA_ZONE_COLORS[index % ICLCA_ZONE_COLORS.length],
+    }))
+    .filter((entry) => entry.value > 0)
+    .sort((a, b) => b.value - a.value);
+  renderIclcaBarChart(el.iclcaTravelChart, travelEntries, {
+    ariaLabel: 'ICLCA 2026 travel emissions by origin zone in tonnes of CO2 equivalent',
+  });
+
+  renderIclcaActions(report);
+  renderIclcaFacts(report);
+  renderIclcaSources(report);
+  el.iclcaMethodology.textContent = report.methodology;
+  el.iclcaReport.hidden = false;
+}
+
+function wireIclcaForm() {
+  el.iclcaForm.addEventListener('submit', handleIclcaSubmit);
+  el.iclcaForm.addEventListener('input', updateIclcaFormSummary);
+  el.iclcaForm.addEventListener('change', updateIclcaFormSummary);
+  el.iclcaResetBtn.addEventListener('click', resetIclcaForm);
+  el.iclcaEditBtn.addEventListener('click', () => {
+    el.iclcaCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  el.iclcaExportCsvBtn.addEventListener('click', () => {
+    if (!lastIclcaReport) return;
+    downloadFile(
+      iclca2026ToCsv(lastIclcaReport),
+      safeFilename('iclca-2026-event-carbon-snapshot', 'csv'),
+      'text/csv;charset=utf-8'
+    );
+  });
+  el.iclcaExportJsonBtn.addEventListener('click', () => {
+    if (!lastIclcaReport) return;
+    downloadFile(
+      JSON.stringify(lastIclcaReport, null, 2),
+      safeFilename('iclca-2026-event-carbon-snapshot', 'json'),
+      'application/json'
+    );
+  });
+  el.iclcaPrintBtn.addEventListener('click', () => window.print());
+}
+
 async function init() {
   try {
-    const [factorsRes, tier1Res, sedgRes] = await Promise.all([
+    const [factorsRes, tier1Res, sedgRes, iclcaRes] = await Promise.all([
       fetch('./data/factors.json'),
       fetch('./data/tier1.json'),
       fetch('./data/sedg.json'),
+      fetch('./data/iclca2026.json'),
     ]);
     if (!factorsRes.ok) throw new Error(`HTTP ${factorsRes.status} loading factors.json`);
     if (!tier1Res.ok) throw new Error(`HTTP ${tier1Res.status} loading tier1.json`);
     if (!sedgRes.ok) throw new Error(`HTTP ${sedgRes.status} loading sedg.json`);
+    if (!iclcaRes.ok) throw new Error(`HTTP ${iclcaRes.status} loading iclca2026.json`);
     factorSet = await factorsRes.json();
     tier1 = await tier1Res.json();
     sedg = await sedgRes.json();
+    iclca2026 = await iclcaRes.json();
     el.badge.textContent = `Dataset: ${factorSet.factorSetVersion} (${factorSet.region})`;
   } catch (err) {
     el.badge.textContent = 'Dataset failed to load';
@@ -2439,6 +4176,8 @@ async function init() {
     el.t1RunBtn.disabled = true;
     el.sedgRunBtn.disabled = true;
     el.sedgResetBtn.disabled = true;
+    el.iclcaCalculateBtn.disabled = true;
+    el.iclcaResetBtn.disabled = true;
     showError(`Could not load data: ${err.message}`);
     return;
   }
@@ -2448,7 +4187,13 @@ async function init() {
   populateSelect(el.t1Interaction, tier1.interactionLevels);
   initSedgForm();
   wireSedgForm();
+  initIclcaForm();
+  wireIclcaForm();
 
+  el.tabIclca.addEventListener('click', () => {
+    clearError();
+    setMode('iclca');
+  });
   el.tabTier1.addEventListener('click', () => {
     clearError();
     setMode('tier1');
@@ -2473,8 +4218,10 @@ async function init() {
   el.t1ShareBtn.addEventListener('click', copyTier1ShareLink);
   el.t1PrintBtn.addEventListener('click', () => window.print());
 
+  let initialMode = 'iclca';
   const sharedTier1 = decodeTier1Query(window.location.search);
   if (sharedTier1) {
+    initialMode = 'tier1';
     try {
       lastTier1Report = screenTier1(sharedTier1, factorSet, tier1);
       lastTier1Input = normalizeTier1Input(sharedTier1);
@@ -2524,7 +4271,7 @@ async function init() {
   el.printBtn.addEventListener('click', () => window.print());
 
   addActivityRow();
-  setMode('tier1');
+  setMode(initialMode);
 }
 
 init();
