@@ -266,7 +266,7 @@ Summit-GHG-Calculator-live/
 └── README.md
 ```
 
-## Contributing / Development
+## Local Development & Testing
 
 <details>
 <summary><strong>Local commands (click to expand)</strong></summary>
@@ -281,3 +281,9 @@ python3 -m http.server 8000   # preview the source app at http://localhost:8000
 ```
 
 </details>
+
+## License
+
+Copyright © 2027 Elsen Chai (@elsenchai). All rights reserved.
+
+This project is shared publicly as part of a Master's Project strictly for portfolio, academic evaluation, and demonstration purposes. See the [LICENSE](./LICENSE) file for full terms.
