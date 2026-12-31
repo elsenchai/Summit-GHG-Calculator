@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/engine.test.js tests/tier1.test.js tests/sedg.test.js tests/iclca2026.test.js",
-    "lint": "node lint.mjs",
-    "build": "node build.mjs"
+    "lint": "node scripts/lint.mjs",
+    "build": "node scripts/build.mjs"
   }
 }
