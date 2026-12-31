@@ -1,5 +1,5 @@
 # Summit GHG Calculator
-### ▶ [**Open Calculator**](https://elsenchai.github.io/Summit-GHG-Calculator/)
+### ▶ [**Open Calculator**](https://elsenchai.github.io/Summit-GHG-Calculator-live/)
 
 Estimate greenhouse-gas emissions for conferences and events across Scopes 1, 2 and 3 — in your browser, with no install and no sign-in.
 
@@ -8,7 +8,7 @@ Estimate greenhouse-gas emissions for conferences and events across Scopes 1, 2 
 - **Tier 1 — Quick Screening:** six low-data inputs (expected headcount, regional origin shares, duration, host region, budget tier, target interaction) → total `tCO2e`, `kgCO2e` per participant-day and per presentation, organiser-controlled vs delegate-induced split, scope/category breakdown, and an equity readout.
 - **Tier 2 — Detailed:** add individual activity rows (flights, electricity, hotel nights, meals, waste) for a granular inventory, with JSON/CSV export and print-to-PDF.
 
-**Prefer offline?** [**Download calculator.html**](https://github.com/elsenchai/Summit-GHG-Calculator/releases/latest/download/calculator.html) and double-click it. One self-contained file — no Node, no server, no `file://` setup.
+**Prefer offline?** [**Download calculator.html**](https://github.com/elsenchai/Summit-GHG-Calculator-live/releases/latest/download/calculator.html) and double-click it. One self-contained file — no Node, no server, no `file://` setup.
 
 > **Status:** `v2.0`, using **placeholder** emission factors (`DRAFT-PLACEHOLDER-2026`) and **placeholder** Tier-1 surrogate constants (`DRAFT-PLACEHOLDER`). Replace `data/factors.json` and `data/tier1.json` with supervisor-approved values before academic or reporting use.
 
@@ -56,7 +56,7 @@ Estimate greenhouse-gas emissions for conferences and events across Scopes 1, 2 
 ### Project layout
 
 ```text
-Summit-GHG-Calculator/
+Summit-GHG-Calculator-live/
 ├── .github/workflows/
 │   ├── ci.yml                  # test + lint + build; uploads artifact; publishes GitHub Release
 │   └── pages.yml               # enables + deploys GitHub Pages
