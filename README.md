@@ -1,55 +1,29 @@
 # Summit GHG Calculator
+### ▶ [**Open Calculator**](https://elsenchai.github.io/Summit-GHG-Calculator/)
 
-Zero-dependency static web app for estimating event/summit greenhouse gas (GHG) emissions across Scopes 1, 2, and 3. It offers two modes: a **Tier 1 low-data screening** (six inputs → estimate) and a **Tier 2 detailed activity calculator** — both built for auditability, offline-friendly browser execution, and deterministic unit-tested math.
+Estimate greenhouse-gas emissions for conferences and events across Scopes 1, 2 and 3 — in your browser, with no install and no sign-in.
 
-> **Status:** `v2.0` framework live with **placeholder** emission factors (`DRAFT-PLACEHOLDER-2026`) and **placeholder** Tier-1 surrogate constants (`DRAFT-PLACEHOLDER`). Replace `data/factors.json` and `data/tier1.json` with supervisor-approved values before academic or reporting use.
+**Two modes**
 
-## Launch
+- **Tier 1 — Quick Screening:** six low-data inputs (expected headcount, regional origin shares, duration, host region, budget tier, target interaction) → total `tCO2e`, `kgCO2e` per participant-day and per presentation, organiser-controlled vs delegate-induced split, scope/category breakdown, and an equity readout.
+- **Tier 2 — Detailed:** add individual activity rows (flights, electricity, hotel nights, meals, waste) for a granular inventory, with JSON/CSV export and print-to-PDF.
 
-| Action | Link / Command |
-| :--- | :--- |
-| **Open Live App** | [Launch on GitHub Pages](https://elsenchai.github.io/Summit-GHG-Calculator/) |
-| **CI Test Status** | [![Verify GHG Engine](https://github.com/elsenchai/Summit-GHG-Calculator/actions/workflows/ci.yml/badge.svg)](https://github.com/elsenchai/Summit-GHG-Calculator/actions/workflows/ci.yml) |
-| **Emission Factors** | [`data/factors.json`](./data/factors.json) |
-| **Tier-1 Constants** | [`data/tier1.json`](./data/tier1.json) |
-| **Math Engine** | [`src/engine.js`](./src/engine.js) |
+**Prefer offline?** [**Download calculator.html**](https://github.com/elsenchai/Summit-GHG-Calculator/releases/latest/download/calculator.html) and double-click it. One self-contained file — no Node, no server, no `file://` setup.
 
-## Modes
+> **Status:** `v2.0`, using **placeholder** emission factors (`DRAFT-PLACEHOLDER-2026`) and **placeholder** Tier-1 surrogate constants (`DRAFT-PLACEHOLDER`). Replace `data/factors.json` and `data/tier1.json` with supervisor-approved values before academic or reporting use.
 
-- **Tier 1 — Quick Screening:** estimate a footprint from six low-data inputs — expected headcount, delegate origin shares, duration, host region, budget tier, and target interaction level. Produces total `tCO2e`, `kgCO2e/participant-day`, `kgCO2e/presentation`, an organiser-controlled vs delegate-induced (`Eorg`/`Edel`) split, a Scope 1/2/3 split, per-category charts, and an equity/accessibility readout.
-- **Tier 2 — Detailed:** the activity-level calculator (transport, accommodation, venue energy, catering, waste) with JSON/CSV export and print-to-PDF.
+## Why it is shaped this way
 
-## Quick Start (Local)
+- **Private by design** — all calculations run locally in your browser; nothing is uploaded.
+- **Zero dependencies** — no framework, no analytics, no login; the offline build is a single HTML document.
+- **Deterministic and tested** — every figure comes from pure functions covered by native Node tests.
 
-No `npm install` needed (zero external packages).
+## Learn more
 
-**Run unit tests** (requires Node.js with `node:test`, CI runs Node 22):
+<details>
+<summary><strong>Smoke-test inputs, design guarantees, and project layout</strong></summary>
 
-```bash
-npm test
-```
-
-**Run lint** (syntax, JSON, and DOM-ID consistency):
-
-```bash
-npm run lint
-```
-
-**Build the offline single-file app** (produces `dist/calculator.html`):
-
-```bash
-npm run build
-```
-
-**Preview in browser** (required because ES modules and `fetch(...)` are blocked on `file://` URLs):
-
-```bash
-python3 -m http.server 8000
-```
-
-Then open `http://localhost:8000`.
-
-### Tier 1 Smoke-Test Input
+### Tier 1 — smoke-test input
 
 | Field | Value |
 | :--- | :--- |
@@ -59,49 +33,67 @@ Then open `http://localhost:8000`.
 | Budget tier | `Standard` |
 | Target interaction | `Fully in-person` |
 | Origin shares (%) | Local `20` / Regional `30` / Intercontinental `50` |
-| **Expected Total** | **`144.702 tCO2e`** (`482.34 kg / participant-day`) |
-| **Expected Scope Split (kg)** | `Scope 1: 0` / `Scope 2: 1500` / `Scope 3: 143202` |
+| **Expected total** | **`144.702 tCO2e`** (`482.34 kg / participant-day`, `4823.4 kg / presentation`) |
+| **Expected scope split (kg)** | Scope 1: `0` / Scope 2: `1500` / Scope 3: `143202` |
 
-### Tier 2 Smoke-Test Input
-
-Verify the detailed calculator matches `tests/engine.test.js` using the default placeholder dataset:
+### Tier 2 — smoke-test input
 
 | Field | Value |
 | :--- | :--- |
 | Attendees | `100` |
 | Venue Grid Electricity (`kWh`) | `1000` |
 | Attendee Flights, Economy (`passenger-km`) | `20000` |
-| **Expected Total** | **`3.5 tCO2e`** (`35 kg / attendee`) |
-| **Expected Scope Split (kg)** | `Scope 1: 0` / `Scope 2: 500` / `Scope 3: 3000` |
+| **Expected total** | **`3.5 tCO2e`** (`35 kg / attendee`) |
+| **Expected scope split (kg)** | Scope 1: `0` / Scope 2: `500` / Scope 3: `3000` |
 
-## Offline Download
+### Design guarantees
 
-Run `npm run build` to bundle `src/engine.js`, `src/app.js`, `data/factors.json`, and `data/tier1.json` into a single self-contained `dist/calculator.html`. Open that file directly via `file://` (double-click it) — no web server, network, or `node_modules` required. The CI workflow also uploads `dist/calculator.html` as the `offline-calculator` artifact on every run.
+* **Fail-closed engine:** rejects negative/`NaN` quantities, non-integer attendees/headcount, unknown or prototype keys (`Object.hasOwn`), invalid scopes, and invalid factor values rather than silently producing wrong totals.
+* **Leak-safe UI:** parent event delegation, `DocumentFragment` + `replaceChildren()`, and `URL.revokeObjectURL()` cleanup for exported files.
+* **CSV safety:** cells starting with `=`, `+`, `-`, `@`, tab, or carriage return are prefixed to block spreadsheet formula injection.
+* **Offline-ready:** `build.mjs` emits a single HTML file with no external scripts or module tags, safe to open on `file://`.
 
-## Architecture
-
-The math, data, and UI are strictly decoupled so emission factors can be audited or updated without touching calculation code:
+### Project layout
 
 ```text
 Summit-GHG-Calculator/
-├── .github/workflows/ci.yml   # npm test + npm run lint + npm run build on Node 22, uploads artifact
-├── .nojekyll                  # Serves static files directly on GitHub Pages
-├── build.mjs                  # Zero-dep bundler -> dist/calculator.html (offline)
-├── lint.mjs                   # Zero-dep lint: syntax, JSON, DOM-ID consistency
-├── data/factors.json          # Tier-2 emission factors, units, scopes, citations
-├── data/tier1.json            # Tier-1 surrogate constants (DRAFT placeholder)
-├── src/engine.js              # Pure GHG math: calculateSummitGHG + screenTier1 (zero DOM)
-├── src/app.js                 # UI bindings, Tier-1/Tier-2, SVG charts, CSV/JSON export
-├── tests/engine.test.js       # Tier-2 math, error-guard & factors schema tests
-├── tests/tier1.test.js        # Tier-1 math, error-guard & tier1 schema tests
-├── index.html                 # Single-page static UI + @media print PDF layout
-├── package.json               # ES module mode + test/lint/build scripts (0 deps)
+├── .github/workflows/
+│   ├── ci.yml                  # test + lint + build; uploads artifact; publishes GitHub Release
+│   └── pages.yml               # enables + deploys GitHub Pages
+├── .gitignore
+├── .nojekyll                   # serve static files directly on GitHub Pages
+├── build.mjs                   # zero-dep bundler -> dist/calculator.html (offline)
+├── lint.mjs                    # zero-dep lint: syntax, JSON, DOM-ID consistency
+├── data/
+│   ├── factors.json            # Tier-2 emission factors (placeholder dataset)
+│   └── tier1.json              # Tier-1 surrogate constants (DRAFT placeholder)
+├── src/
+│   ├── engine.js               # pure GHG math: calculateSummitGHG + screenTier1 (zero DOM)
+│   └── app.js                  # UI bindings, Tier 1 + Tier 2, SVG charts, CSV/JSON export
+├── tests/
+│   ├── engine.test.js          # Tier-2 math, error guards, factors schema
+│   └── tier1.test.js           # Tier-1 math, error guards, tier1 schema
+├── docs/superpowers/           # design note + implementation plan (internal)
+├── index.html                  # single-page static UI + @media print
+├── package.json                # ESM mode + test/lint/build scripts (zero deps)
+├── dist/calculator.html        # built self-contained offline app (generated)
 └── README.md
 ```
 
-### Design Guarantees
+</details>
 
-* **Fail-closed engine:** Rejects negative/`NaN` quantities, non-integer attendees/headcount, unknown or prototype keys (`Object.hasOwn`), invalid scopes, and invalid factor values rather than silently producing wrong totals.
-* **Leak-safe UI:** Uses parent event delegation, `DocumentFragment` + `replaceChildren()`, and `URL.revokeObjectURL()` cleanup for exported files.
-* **CSV safety:** Prefixes cells starting with `=`, `+`, `-`, `@`, tab, or carriage return to block spreadsheet formula injection.
-* **Offline-ready:** `build.mjs` emits a single HTML file with no external scripts or module tags, safe to open on `file://`.
+## Contributing / Development
+
+<details>
+<summary><strong>Local commands (click to expand)</strong></summary>
+
+Requires Node.js 22+ (no `npm install` needed — zero dependencies).
+
+```bash
+npm test        # unit tests (native node:test)
+npm run lint    # syntax + JSON + DOM-ID consistency checks
+npm run build   # -> dist/calculator.html (self-contained offline file)
+python3 -m http.server 8000   # preview the source app at http://localhost:8000
+```
+
+</details>
