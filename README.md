@@ -58,8 +58,7 @@ Estimate greenhouse-gas emissions for conferences and events across Scopes 1, 2 
 ```text
 Summit-GHG-Calculator-live/
 ├── .github/workflows/
-│   ├── ci.yml                  # test + lint + build; uploads artifact; publishes GitHub Release
-│   └── pages.yml               # enables + deploys GitHub Pages
+│   └── ci.yml                  # test + lint + build; uploads artifact; publishes GitHub Release
 ├── .gitignore
 ├── .nojekyll                   # serve static files directly on GitHub Pages
 ├── build.mjs                   # zero-dep bundler -> dist/calculator.html (offline)
