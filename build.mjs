@@ -94,6 +94,71 @@ function validateTier1(data) {
   }
 }
 
+// Check that data/sedg.json can be embedded in the offline build without surprises.
+function validateSedg(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('data/sedg.json must be an object.');
+  }
+  for (const field of ['schemaVersion', 'factorSetVersion']) {
+    if (typeof data[field] !== 'string' || !data[field]) {
+      throw new Error(`data/sedg.json is missing a valid "${field}" string.`);
+    }
+  }
+  if (!Array.isArray(data.reportingYears) || data.reportingYears.length === 0) {
+    throw new Error('data/sedg.json must have a non-empty "reportingYears" array.');
+  }
+  if (
+    !data.reportingYears.every(
+      (year, index, years) =>
+        Number.isInteger(year) && (index === 0 || year > years[index - 1])
+    )
+  ) {
+    throw new Error('data/sedg.json reporting years must be unique, increasing integers.');
+  }
+  for (const category of ['stationary', 'mobile']) {
+    if (!data[category] || typeof data[category] !== 'object' || Array.isArray(data[category])) {
+      throw new Error(`data/sedg.json must have a "${category}" object.`);
+    }
+    for (const [fuel, units] of Object.entries(data[category])) {
+      if (!units || typeof units !== 'object' || Array.isArray(units)) {
+        throw new Error(`Fuel "${fuel}" in data/sedg.json must map units to factors.`);
+      }
+      for (const [unit, factor] of Object.entries(units)) {
+        if (!Number.isFinite(factor) || factor < 0) {
+          throw new Error(`Invalid factor for "${fuel}" (${unit}) in data/sedg.json.`);
+        }
+      }
+    }
+  }
+  if (!data.electricity || typeof data.electricity !== 'object' || Array.isArray(data.electricity)) {
+    throw new Error('data/sedg.json must have an "electricity" object.');
+  }
+  for (const [region, factor] of Object.entries(data.electricity)) {
+    if (!Number.isFinite(factor) || factor < 0) {
+      throw new Error(`Invalid electricity factor for "${region}" in data/sedg.json.`);
+    }
+  }
+  if (!data.electricityUnits || typeof data.electricityUnits !== 'object') {
+    throw new Error('data/sedg.json must have an "electricityUnits" object.');
+  }
+  for (const [unit, multiplier] of Object.entries(data.electricityUnits)) {
+    if (!Number.isFinite(multiplier) || multiplier <= 0) {
+      throw new Error(`Invalid electricity unit "${unit}" in data/sedg.json.`);
+    }
+  }
+  if (!data.limits || typeof data.limits !== 'object') {
+    throw new Error('data/sedg.json must have a "limits" object.');
+  }
+  for (const field of ['stationaryRows', 'mobileRows', 'electricityRows']) {
+    if (!Number.isInteger(data.limits[field]) || data.limits[field] < 1) {
+      throw new Error(`data/sedg.json limits.${field} must be a positive integer.`);
+    }
+  }
+  if (!data.profile || typeof data.profile !== 'object') {
+    throw new Error('data/sedg.json must have a "profile" object.');
+  }
+}
+
 // Prevent text like "</script>" or "<!--" inside code from breaking the HTML tag
 function escapeInlineJs(code) {
   return code
@@ -105,6 +170,7 @@ function build() {
   const html = readUtf8('index.html');
   const rawFactors = readUtf8('data/factors.json');
   const rawTier1 = readUtf8('data/tier1.json');
+  const rawSedg = readUtf8('data/sedg.json');
   const engineCode = readUtf8('src/engine.js');
   const appCode = readUtf8('src/app.js');
 
@@ -125,6 +191,14 @@ function build() {
   }
   validateTier1(tier1Data);
 
+  let sedgData;
+  try {
+    sedgData = JSON.parse(rawSedg);
+  } catch (err) {
+    throw new Error(`data/sedg.json is not valid JSON: ${err.message}`);
+  }
+  validateSedg(sedgData);
+
   // Escape "<" so embedded JSON can never prematurely close the <script> tag
   // JSON.parse() automatically turns "\u003c" right back into "<" when the app runs
   const safeFactorsJson = JSON.stringify(factorSet)
@@ -132,6 +206,10 @@ function build() {
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
   const safeTier1Json = JSON.stringify(tier1Data)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+  const safeSedgJson = JSON.stringify(sedgData)
     .replace(/</g, '\\u003c')
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
@@ -163,6 +241,9 @@ function build() {
   if (!cleanApp.includes('data/tier1.json')) {
     throw new Error('src/app.js no longer references "data/tier1.json" — update build.mjs to match.');
   }
+  if (!cleanApp.includes('data/sedg.json')) {
+    throw new Error('src/app.js no longer references "data/sedg.json" — update build.mjs to match.');
+  }
 
   // 4. Glue engine.js + app.js together with a tiny offline substitute for fetch()
   //    Using "() => { ... }" keeps variables neatly contained and out of global scope.
@@ -176,6 +257,8 @@ function build() {
     "      'data/factors.json': 'embedded-factors',",
     "      './data/tier1.json': 'embedded-tier1',",
     "      'data/tier1.json': 'embedded-tier1',",
+    "      './data/sedg.json': 'embedded-sedg',",
+    "      'data/sedg.json': 'embedded-sedg',",
     '    };',
     '    if (Object.hasOwn(embedded, target)) {',
     "      const raw = document.getElementById(embedded[target]).textContent;",
@@ -221,6 +304,7 @@ function build() {
   const inlineBlock = [
     `<script id="embedded-factors" type="application/json">${safeFactorsJson}</script>`,
     `<script id="embedded-tier1" type="application/json">${safeTier1Json}</script>`,
+    `<script id="embedded-sedg" type="application/json">${safeSedgJson}</script>`,
     '<script>',
     escapeInlineJs(bundledJs),
     '</script>',

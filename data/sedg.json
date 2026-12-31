@@ -1,0 +1,192 @@
+{
+  "schemaVersion": "1.0",
+  "factorSetVersion": "SEDG-LIVE-2027-01-01",
+  "source": {
+    "title": "SEDG GHG Emissions Calculator",
+    "publisher": "Capital Markets Malaysia",
+    "url": "https://www.capitalmarketsmalaysia.com/sedg-ghg-calculator/calculator.php",
+    "methodologyUrl": "https://www.capitalmarketsmalaysia.com/sedg-ghg-calculator/methodology.html",
+    "guideUrl": "https://www.capitalmarketsmalaysia.com/sedg-ghg-calculator/pdf/User-Guide_SEDG-GHG-Emissions-Calculator.pdf",
+    "observedOn": "2027-01-01",
+    "notes": "Reference values captured from the live SEDG calculator on 2027-01-01. Scope 1 factors are in tCO2e per selected input unit. Electricity factors are in tCO2e per MWh (kWh is converted using 0.001 MWh/kWh). The live tool reports 2023-2025 and measured grid factors of 0.760 (Peninsular), 0.545 (Sabah), 0.206 (Sarawak) and 0.540 (Kulim) tCO2e/MWh. The July 2025 User Guide lists 2022-2024 and 0.774, 0.525, 0.199 and 0.540 tCO2e/MWh, respectively."
+  },
+  "reportingYears": [2023, 2024, 2025],
+  "limits": {
+    "stationaryRows": 5,
+    "mobileRows": 7,
+    "electricityRows": 4
+  },
+  "profile": {
+    "industries": [
+      "Agriculture and Plantation",
+      "Automotive",
+      "Banking and Financial Services",
+      "Construction and Infrastructure",
+      "Consumer Goods and Retail",
+      "Education and Training",
+      "Energy (Oil, Gas, Renewable)",
+      "Engineering and Manufacturing",
+      "Food and Beverage",
+      "Healthcare and Pharmaceuticals",
+      "Hospitality and Tourism",
+      "Information and Communication Technology (ICT)",
+      "Insurance",
+      "Logistics and Transportation",
+      "Media and Entertainment",
+      "Mining and Quarrying",
+      "Property and Real Estate",
+      "Public Sector / Government",
+      "Shared Services and Outsourcing",
+      "Telecommunications",
+      "Utilities (Water, Electricity, etc.)",
+      "Other"
+    ],
+    "companySizes": [
+      "1 – 10 employee",
+      "11 – 50 employees",
+      "51 – 200 employees",
+      "201 – 500 employees",
+      "501 – 1,000 employees",
+      "1,001 – 5,000 employees"
+    ],
+    "companyRevenues": [
+      "Below MYR 100,000",
+      "MYR 100,000 - MYR 500,000",
+      "MYR 500,000 - MYR 1 million",
+      "MYR 1 million - MYR 5 million",
+      "MYR 5 million - MYR 20 million",
+      "MYR 20 million - MYR 50 million",
+      "MYR 50 million - MYR 100 million",
+      "MYR 100 million - MYR 1 billion",
+      "Above MYR 1 billion"
+    ]
+  },
+  "stationary": {
+    "Coal": {
+      "metric tonnes": 1.8246,
+      "mmbtu": 0.1019,
+      "GJ": 0.0965,
+      "kg": 0.00182
+    },
+    "Natural Gas": {
+      "mmbtu": 0.0592,
+      "GJ": 0.0562,
+      "m3": 0.0019
+    },
+    "LPG": {
+      "metric tonnes": 3.0206,
+      "mmbtu": 0.0666,
+      "GJ": 0.0632,
+      "kg": 0.00302,
+      "litres": 0.00148
+    },
+    "Residual Fuel Oil (Bunker Fuel Oil)": {
+      "metric tonnes": 3.1667,
+      "mmbtu": 0.0819,
+      "GJ": 0.00777,
+      "kg": 0.00317,
+      "litres": 0.00304
+    },
+    "Gasoline (Petrol)": {
+      "metric tonnes": 3.0907,
+      "mmbtu": 0.0734,
+      "GJ": 0.00695,
+      "kg": 0.00309,
+      "litres": 0.00232
+    },
+    "Diesel": {
+      "metric tonnes": 3.2363,
+      "mmbtu": 0.0784,
+      "GJ": 0.0743,
+      "kg": 0.00324,
+      "litres": 0.00295
+    },
+    "Biodiesel B100": {
+      "metric tonnes": 0.0007,
+      "mmbtu": 0.0003,
+      "GJ": 0.0003,
+      "kg": 0.00000067,
+      "litres": 0.00295
+    },
+    "Diesel B20": {
+      "metric tonnes": 2.5891,
+      "mmbtu": 0.0628,
+      "GJ": 0.0595,
+      "kg": 0.00259,
+      "litres": 0.00236
+    },
+    "Diesel B10": {
+      "metric tonnes": 2.9127,
+      "mmbtu": 0.0706,
+      "GJ": 0.0669,
+      "kg": 0.00291,
+      "litres": 0.00265
+    },
+    "Diesel B7": {
+      "metric tonnes": 3.0098,
+      "mmbtu": 0.0729,
+      "GJ": 0.0691,
+      "kg": 0.00301,
+      "litres": 0.00274
+    },
+    "Diesel B5": {
+      "metric tonnes": 3.0745,
+      "mmbtu": 0.0745,
+      "GJ": 0.0706,
+      "kg": 0.00307,
+      "litres": 0.0028
+    }
+  },
+  "mobile": {
+    "Gasoline (Petrol)": {
+      "litres": 0.002288,
+      "metric tonnes": 3.05,
+      "kg": 0.00305
+    },
+    "Diesel": {
+      "litres": 0.002909,
+      "metric tonnes": 3.2,
+      "kg": 0.0032
+    },
+    "Biodiesel B100": {
+      "litres": 0.000001,
+      "metric tonnes": 0,
+      "kg": 0
+    },
+    "Diesel B20": {
+      "litres": 0.002327,
+      "metric tonnes": 2.59,
+      "kg": 0.00259
+    },
+    "Diesel B10": {
+      "litres": 0.002618,
+      "metric tonnes": 2.91,
+      "kg": 0.00291
+    },
+    "Diesel B7": {
+      "litres": 0.002705,
+      "metric tonnes": 3.01,
+      "kg": 0.00301
+    },
+    "LPG": {
+      "litres": 0.001473,
+      "metric tonnes": 3.01,
+      "kg": 0.00301
+    },
+    "CNG": {
+      "litres": 0.001885,
+      "metric tonnes": 2.35,
+      "kg": 0.00235
+    }
+  },
+  "electricity": {
+    "Peninsular Malaysia (Tenaga Nasional)": 0.76,
+    "Sabah, Malaysia (Sabah Electricity)": 0.545,
+    "Sarawak, Malaysia (Sarawak Energy)": 0.206,
+    "Kulim Hi-Tech Park": 0.54
+  },
+  "electricityUnits": {
+    "kWh": 0.001,
+    "MWh": 1
+  }
+}

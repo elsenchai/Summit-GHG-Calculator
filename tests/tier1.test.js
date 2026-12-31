@@ -1,7 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { screenTier1 } from '../src/engine.js';
+import {
+  screenTier1,
+  csvCell,
+  tier1ToCsv,
+  encodeTier1Query,
+  decodeTier1Query,
+} from '../src/engine.js';
 
 const factorSet = JSON.parse(
   readFileSync(new URL('../data/factors.json', import.meta.url), 'utf8')
@@ -80,4 +86,46 @@ test('screenTier1 fails closed on invalid inputs and prototype keys', () => {
   assert.throws(() => bad({ originShares: { local: -0.1, regional: 0.3, intercontinental: 0.8 } }));
   assert.throws(() => bad({ originShares: { local: NaN, regional: 0.3, intercontinental: 0.8 } }));
   assert.throws(() => bad({ originShares: { local: 0, regional: 0, intercontinental: 0 } }));
+});
+
+test('csvCell neutralises spreadsheet formula prefixes and quotes fields', () => {
+  assert.equal(csvCell('hello'), '"hello"');
+  assert.equal(csvCell('a"b'), '"a""b"');
+  for (const prefix of ['=', '+', '-', '@', '\t', '\r']) {
+    assert.equal(csvCell(prefix + '1'), `"'${prefix}1"`);
+  }
+});
+
+test('tier1ToCsv exports summary, attribution, scopes, categories and metadata', () => {
+  const report = screenTier1(baseInput, factorSet, tier1);
+  const csv = tier1ToCsv(report);
+  const lines = csv.split('\n');
+
+  assert.equal(lines[0], '"Section","Metric","Value","Unit"');
+  assert.ok(csv.includes('"Summary","Total emissions","144.702","tCO2e"'));
+  assert.ok(csv.includes('"Scope","Scope 2","1500","kgCO2e"'));
+  assert.ok(csv.includes('"Category","Transport","135952","kgCO2e"'));
+  assert.ok(csv.includes('"Attribution","Organiser-controlled (Eorg)","3750","kgCO2e"'));
+  assert.ok(csv.includes('"Equity","Virtual share","0","share (0-1)"'));
+  assert.ok(csv.includes('"Meta","Factor set","DRAFT-PLACEHOLDER-2026",""'));
+  for (const line of lines) {
+    assert.equal((line.match(/"/g) || []).length % 2, 0, `unbalanced quotes: ${line}`);
+  }
+});
+
+test('Tier-1 share query round-trips a valid input and rejects incomplete queries', () => {
+  const q = encodeTier1Query(baseInput);
+  assert.equal(
+    q,
+    'headcount=100&duration=3&host=asia&budget=standard&interaction=inPerson&local=0.2&regional=0.3&intercontinental=0.5'
+  );
+  assert.deepEqual(decodeTier1Query('?' + q), baseInput);
+  assert.deepEqual(decodeTier1Query(q), baseInput);
+
+  assert.equal(decodeTier1Query(''), null);
+  assert.equal(decodeTier1Query('?headcount=100'), null);
+  assert.equal(decodeTier1Query('?foo=bar'), null);
+
+  const tampered = decodeTier1Query(q.replace('host=asia', 'host=atlantis'));
+  assert.throws(() => screenTier1(tampered, factorSet, tier1));
 });

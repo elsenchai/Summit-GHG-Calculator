@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Summit GHG Calculator (v2.0)</title>
+  <title>Summit GHG Calculator (v2.1)</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -87,8 +87,8 @@
     th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); }
     th.num, td.num { text-align: right; }
     [hidden] { display: none !important; }
-    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-    .tab-btn { flex: 1; font-weight: 600; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .tab-btn { flex: 1 1 220px; font-weight: 600; }
     .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin: 0.75rem 0; }
     fieldset legend { font-size: 0.85rem; font-weight: 600; padding: 0 0.3rem; }
@@ -97,24 +97,67 @@
     .attribution { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
     .attribution .stat { margin-bottom: 0; }
     .chart-title { font-size: 0.9rem; font-weight: 600; margin: 0.75rem 0 0.35rem; }
+    .optional-badge { font-size: 0.72rem; font-weight: 600; vertical-align: middle; background: #e2e8f0; color: var(--muted); border-radius: 4px; padding: 0.1rem 0.4rem; }
+    .sedg-subsection { border-top: 1px solid var(--border); margin-top: 1rem; padding-top: 1rem; }
+    .sedg-subsection:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+    .sedg-subhead { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin-bottom: 0.35rem; }
+    .sedg-subhead h4 { margin: 0; font-size: 0.95rem; }
+    .sedg-subhead p { margin: 0; font-size: 0.82rem; color: var(--muted); }
+    .sedg-columns, .sedg-row { display: grid; grid-template-columns: minmax(150px, 1.7fr) minmax(110px, 1fr) repeat(3, minmax(74px, 0.8fr)) 72px; gap: 0.5rem; align-items: end; }
+    .sedg-columns { padding: 0.15rem 0 0.35rem; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .sedg-row { margin-bottom: 0.55rem; }
+    .sedg-field { min-width: 0; gap: 0.2rem; font-size: 0.8rem; font-weight: 600; }
+    .sedg-field-label { display: none; color: var(--muted); }
+    .sedg-row select, .sedg-row input { width: 100%; min-width: 0; padding: 0.45rem 0.5rem; font-size: 0.86rem; }
+    .sedg-remove-btn { padding: 0.45rem 0.5rem; font-size: 0.8rem; }
+    .sedg-count { font-size: 0.8rem; color: var(--muted); align-self: center; }
+    .sedg-note { font-size: 0.82rem; color: var(--muted); background: #f1f5f9; border-radius: 6px; padding: 0.65rem 0.75rem; margin: 0.75rem 0 0; }
+    .sedg-form-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+    .sedg-form-footer .subtle { flex: 1 1 260px; margin: 0; }
+    .report-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem 1rem; }
+    .report-head h2 { margin-bottom: 0.25rem; }
+    .year-picker { flex-direction: row; align-items: center; gap: 0.45rem; font-size: 0.85rem; white-space: nowrap; }
+    .year-picker select { padding: 0.35rem 0.5rem; }
+    .sedg-report .stat strong { display: block; }
+    .stat-unit { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 0.1rem; }
+    .sedg-summary-table tbody th { font-weight: 500; }
+    .sedg-summary-table tr.total-row th, .sedg-summary-table tr.total-row td { font-weight: 700; border-top: 1px solid var(--muted); }
+    .sedg-summary-table tr.section-start th, .sedg-summary-table tr.section-start td { border-top: 1px solid var(--border); }
+    .table-scroll { overflow-x: auto; }
+    .chart-box { width: 100%; overflow-x: auto; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.15rem 0 0.25rem; font-size: 0.8rem; color: var(--muted); }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .legend-swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 2px; }
+    .chart-empty { color: var(--muted); font-size: 0.88rem; padding: 0.75rem 0; margin: 0; }
+
+    @media (max-width: 700px) {
+      .sedg-columns { display: none; }
+      .sedg-row { grid-template-columns: 1fr 1fr; padding: 0.65rem; border: 1px solid var(--border); border-radius: 6px; background: #f8fafc; }
+      .sedg-field-label { display: block; }
+      .sedg-row .sedg-remove-btn { align-self: end; }
+    }
 
     @media print {
       body { background: #fff; margin: 0; max-width: none; }
-      #input-card, #tier1-card, .tabs, .no-print { display: none !important; }
+      header, #input-card, #tier1-card, #sedg-card, .tabs, .no-print, #error-banner { display: none !important; }
       .card { border: none; padding: 0; }
+      .chart-box, .table-scroll { overflow: visible; }
+      .sedg-report .stat, .sedg-report .sedg-chart-block, .sedg-report .sedg-summary-block { break-inside: avoid; }
+      .legend-swatch { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
 <body>
   <header>
     <h1>Summit GHG Calculator</h1>
-    <span class="badge">v2.0</span>
+    <span class="badge">v2.1</span>
     <span id="factor-badge" class="badge">Loading emission factors...</span>
   </header>
 
   <div class="tabs">
-    <button type="button" id="tab-tier1" class="tab-btn active">Tier 1 · Quick Screening</button>
-    <button type="button" id="tab-tier2" class="tab-btn">Tier 2 · Detailed</button>
+    <button type="button" id="tab-tier1" class="tab-btn active" aria-pressed="true">Tier 1 · Quick Screening</button>
+    <button type="button" id="tab-tier2" class="tab-btn" aria-pressed="false">Tier 2 · Detailed</button>
+    <button type="button" id="tab-sedg" class="tab-btn" aria-pressed="false">SEDG · Scope 1 &amp; 2</button>
   </div>
 
   <div id="error-banner" class="error" role="alert" hidden></div>
@@ -184,6 +227,12 @@
     <div id="t1-category-chart"></div>
 
     <p id="t1-equity" class="subtle"></p>
+
+    <div class="actions no-print">
+      <button type="button" id="t1-export-csv-btn">Export CSV</button>
+      <button type="button" id="t1-share-btn">Copy Share Link</button>
+      <button type="button" id="t1-print-btn">Print / Save PDF</button>
+    </div>
   </section>
 
   <section id="input-card" class="card" hidden>
@@ -241,6 +290,228 @@
       <button type="button" id="export-json-btn">Export JSON Snapshot</button>
       <button type="button" id="export-csv-btn">Export CSV</button>
       <button type="button" id="print-btn">Print / Save PDF</button>
+    </div>
+  </section>
+
+  <div id="sedg-card" hidden>
+    <form id="sedg-form">
+      <section class="card">
+        <h2>SEDG — SME Scope 1 &amp; 2</h2>
+        <p class="subtle">
+          Estimate annual organisational emissions using the SEDG GHG calculator methodology:
+          activity data × emission factor for 2023–2025. Scope 1 covers fuel burned in
+          stationary equipment and company-owned vehicles; Scope 2 covers purchased grid
+          electricity. Results are in tonnes of CO<sub>2</sub> equivalent (tCO<sub>2</sub>e).
+        </p>
+        <p class="sedg-note">
+          This is the Scope 1 and 2 activity-based calculator. It does not cover Scope 3,
+          fugitive refrigerant losses, process emissions, or purchased steam, heat or cooling.
+        </p>
+      </section>
+
+      <section class="card">
+        <h3>Organisation profile <span class="optional-badge">Optional</span></h3>
+        <p class="subtle">
+          The SEDG site asks these questions anonymously for sector tracking. They do not
+          change the calculation; this calculator only includes them in your report exports.
+        </p>
+        <div class="grid-3">
+          <label>
+            Industry
+            <select id="sedg-industry"></select>
+          </label>
+          <label>
+            Company size
+            <select id="sedg-company-size"></select>
+          </label>
+          <label>
+            Company revenue
+            <select id="sedg-company-revenue"></select>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Scope 1 — Fuel combustion</h3>
+        <p class="subtle">
+          Choose the fuel and enter the annual quantity in the unit shown on your invoices.
+          Leave a year blank when data is unavailable; a row with no quantity is ignored.
+        </p>
+
+        <div class="sedg-subsection">
+          <div class="sedg-subhead">
+            <h4>Stationary Combustion</h4>
+            <p>Boilers, generators, furnaces</p>
+          </div>
+          <div class="sedg-columns" aria-hidden="true">
+            <span>Fuel</span>
+            <span>Unit</span>
+            <span>2023</span>
+            <span>2024</span>
+            <span>2025</span>
+            <span></span>
+          </div>
+          <div id="sedg-stationary-rows" class="sedg-rows"></div>
+          <div class="actions">
+            <button type="button" id="sedg-add-stationary">+ Add stationary fuel</button>
+            <span id="sedg-stationary-count" class="sedg-count"></span>
+          </div>
+        </div>
+
+        <div class="sedg-subsection">
+          <div class="sedg-subhead">
+            <h4>Mobile Combustion</h4>
+            <p>Company-owned vehicles, forklifts, trucks</p>
+          </div>
+          <div class="sedg-columns" aria-hidden="true">
+            <span>Fuel</span>
+            <span>Unit</span>
+            <span>2023</span>
+            <span>2024</span>
+            <span>2025</span>
+            <span></span>
+          </div>
+          <div id="sedg-mobile-rows" class="sedg-rows"></div>
+          <div class="actions">
+            <button type="button" id="sedg-add-mobile">+ Add mobile fuel</button>
+            <span id="sedg-mobile-count" class="sedg-count"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Scope 2 — Purchased electricity</h3>
+        <p class="subtle">
+          Enter grid electricity purchased for each region and year. Enter either kWh or MWh;
+          the result is converted to tCO<sub>2</sub>e using the regional grid factor.
+        </p>
+        <div class="sedg-columns" aria-hidden="true">
+          <span>Region</span>
+          <span>Unit</span>
+          <span>2023</span>
+          <span>2024</span>
+          <span>2025</span>
+          <span></span>
+        </div>
+        <div id="sedg-electricity-rows" class="sedg-rows"></div>
+        <div class="actions">
+          <button type="button" id="sedg-add-electricity">+ Add electricity region</button>
+          <span id="sedg-electricity-count" class="sedg-count"></span>
+        </div>
+        <p class="sedg-note">
+          <strong>Solar installations:</strong> if you own the green attributes of exported solar
+          generation (for example under NEM NOVA), deduct exported generation from total grid
+          consumption and enter the net figure. Do not deduct solar generation under a Feed-in
+          Tariff arrangement, where the green attributes are not yours.
+        </p>
+      </section>
+
+      <section class="card">
+        <h3>Intensity — Revenue <span class="optional-badge">Optional</span></h3>
+        <p class="subtle">
+          Enter total annual revenue in Malaysian Ringgit (RM) for any year to see emissions
+          per RM million of revenue. Leave a year blank to omit that year's intensity. This
+          does not change absolute emissions.
+        </p>
+        <div class="grid-3">
+          <label>
+            2023 revenue (RM)
+            <input id="sedg-revenue-2023" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 1000000">
+          </label>
+          <label>
+            2024 revenue (RM)
+            <input id="sedg-revenue-2024" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 1000000">
+          </label>
+          <label>
+            2025 revenue (RM)
+            <input id="sedg-revenue-2025" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 1000000">
+          </label>
+        </div>
+      </section>
+
+      <div class="card">
+        <div class="sedg-form-footer">
+          <button type="submit" id="sedg-calculate-btn" class="primary">Calculate Scope 1 &amp; 2</button>
+          <button type="button" id="sedg-reset-btn">Reset</button>
+          <p class="subtle">
+            All calculations and exports run locally in your browser. Your inputs are not sent
+            anywhere.
+          </p>
+        </div>
+        <p class="sedg-note">
+          Factor set <span id="sedg-factor-version">loading…</span>, observed on
+          <span id="sedg-observed-on">…</span>. Values follow the live SEDG calculator. The
+          July 2025 User Guide lists earlier reporting years (2022–2024) and different grid
+          factors; this calculator follows the live tool.
+        </p>
+      </div>
+    </form>
+  </div>
+
+  <section id="sedg-report" class="card sedg-report" hidden>
+    <div class="report-head">
+      <div>
+        <h2>Organisation GHG Report</h2>
+        <p id="sedg-report-meta" class="subtle" style="margin-top: -0.35rem;"></p>
+      </div>
+      <label class="no-print year-picker">
+        View year
+        <select id="sedg-year-select"></select>
+      </label>
+    </div>
+    <p id="sedg-profile-summary" class="subtle"></p>
+    <p id="sedg-empty-note" class="subtle" hidden>
+      <strong>No activity data entered.</strong> All results are zero. Add a fuel or electricity
+      quantity, then calculate again.
+    </p>
+
+    <div class="stats">
+      <div class="stat">
+        <small>Scope 1 · <span class="sedg-card-year">—</span></small>
+        <strong id="sedg-stat-scope1">—</strong>
+        <span class="stat-unit">tCO<sub>2</sub>e</span>
+      </div>
+      <div class="stat">
+        <small>Scope 2 · <span class="sedg-card-year">—</span></small>
+        <strong id="sedg-stat-scope2">—</strong>
+        <span class="stat-unit">tCO<sub>2</sub>e</span>
+      </div>
+      <div class="stat">
+        <small>Scope 1 + 2 · <span class="sedg-card-year">—</span></small>
+        <strong id="sedg-stat-total">—</strong>
+        <span class="stat-unit">tCO<sub>2</sub>e</span>
+      </div>
+      <div class="stat">
+        <small>Intensity · <span class="sedg-card-year">—</span></small>
+        <strong id="sedg-stat-intensity">—</strong>
+        <span class="stat-unit">tCO<sub>2</sub>e / RM million revenue</span>
+      </div>
+    </div>
+
+    <div class="sedg-chart-block">
+      <h3 class="chart-title">Annual emissions by scope (tCO<sub>2</sub>e)</h3>
+      <div id="sedg-trend-chart" class="chart-box"></div>
+    </div>
+
+    <div class="sedg-chart-block">
+      <h3 class="chart-title">Emission sources in <span id="sedg-breakdown-year-label">—</span></h3>
+      <div id="sedg-source-chart" class="chart-box"></div>
+    </div>
+
+    <div class="sedg-summary-block">
+      <h3 class="chart-title">Annual summary</h3>
+      <div class="table-scroll">
+        <table class="sedg-summary-table">
+          <thead id="sedg-summary-head"></thead>
+          <tbody id="sedg-summary-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="actions no-print">
+      <button type="button" id="sedg-export-csv-btn">Export CSV</button>
+      <button type="button" id="sedg-export-json-btn">Export JSON</button>
+      <button type="button" id="sedg-print-btn">Print / Save PDF</button>
     </div>
   </section>
 

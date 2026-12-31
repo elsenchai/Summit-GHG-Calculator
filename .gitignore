@@ -1,3 +1,8 @@
 node_modules/
 .DS_Store
 Thumbs.db
+_lo_profile/
+_refs_out/
+_form.py
+_refs.py
+_xlsm.py
