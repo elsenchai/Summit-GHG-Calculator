@@ -12,7 +12,7 @@ Estimate greenhouse-gas emissions for the **ICLCA 2026 conference case study**, 
 
 **Prefer offline?** [**Download calculator.html**](https://github.com/elsenchai/Summit-GHG-Calculator-live/releases/latest/download/calculator.html) and double-click it. One self-contained file — no Node, no server, no `file://` setup.
 
-> **Status:** `v2.2.0`. **ICLCA 2026 is an assumption-based screening estimate, not a measured or audited footprint.** Public event facts are pre-filled and cited, and emission factors are sourced, but there is no granular ICLCA activity dataset yet; every non-public activity value is editable and labelled as an assumption. Tier 1 and Tier 2 still use **placeholder** emission factors (`DRAFT-PLACEHOLDER-2026`) and **placeholder** Tier-1 surrogate constants (`DRAFT-PLACEHOLDER`); replace them with supervisor-approved values before academic or reporting use. The SEDG mode uses reference values observed from the live SEDG calculator on **2027-01-01**; read [SEDG reference data and differences](#sedg-reference-data-and-differences) before using it for formal reporting. This project is independent and is not affiliated with or endorsed by Capital Markets Malaysia or ICLCA.
+> **Status:** `v2.2.0`. **ICLCA 2026 is an assumption-based screening estimate, not a measured or audited footprint.** Public event facts are pre-filled and cited, and emission factors are sourced, but there is no granular ICLCA activity dataset yet; the main activity assumptions are editable and labelled, while fixed modelling choices and exclusions are disclosed. Tier 1 and Tier 2 still use **placeholder** emission factors (`DRAFT-PLACEHOLDER-2026`) and **placeholder** Tier-1 surrogate constants (`DRAFT-PLACEHOLDER`); replace them with supervisor-approved values before academic or reporting use. The SEDG mode uses reference values observed from the live SEDG calculator on **2027-01-01**; read [SEDG reference data and differences](#sedg-reference-data-and-differences) before using it for formal reporting. This project is independent and is not affiliated with or endorsed by Capital Markets Malaysia or ICLCA.
 
 ## ICLCA 2026 event case study
 
@@ -48,7 +48,7 @@ There is **no granular ICLCA dataset yet**. The baseline therefore makes these e
 | Hotel | 100% of the 170 out-of-town participants stay 3 nights, 1 guest per room → 510 room-nights |
 | Venue electricity | No meter data; estimate 3.03 kWh per attendee per core day × 200 attendees × 2 core days = 1,212 kWh. An optional actual-kWh field replaces the estimate |
 | Meals | All participants attend all listed meals: 400 mixed lunches, 200 gala-banquet dinners, 800 coffee-break servings. Menu styles are selectable |
-| Shuttle/tour coaches | 160 coach-km at 30 passengers per coach |
+| Shuttle/tour coaches | 160 coach-km at 30 passengers per coach (a passenger-km proxy: coach-km × passengers per coach; it does not model the number of coaches) |
 | Materials and waste | 3.1 kgCO2e per attendee from a comparable academic conference |
 
 ### Factors used
@@ -57,12 +57,14 @@ There is **no granular ICLCA dataset yet**. The baseline therefore makes these e
 | :--- | :--- | :--- |
 | Shanghai purchased electricity | **0.524 kgCO2e/kWh** (2024 provincial average, location-based) | China MEE electricity CO₂ emission factors 2021–2024 |
 | Flights, economy, with radiative forcing | Domestic **0.229**, short-haul **0.126**, long-haul **0.117** kgCO2e/passenger-km | UK DEFRA 2025 conversion factors, compiled by GreenCalculus |
-| Rail / coach | **0.03546** / **0.02776** kgCO2e/passenger-km | DEFRA 2025, compiled by GreenCalculus |
+| Rail / coach | **0.03546** / **0.02776** kgCO2e/passenger-km | DEFRA 2025, compiled by GreenCalculus (UK national rail and average coach) |
 | Hotel, China median | **41.9961 kgCO2e/room-night** | Cornell Hotel Sustainability Benchmarking Index via NZ Ministry for the Environment Measuring Emissions Catalogue 2026 |
 | Lunch / gala / coffee break | **2.5** / **5.0** / **0.3** kgCO2e per meal or serving | Comparable 2025 academic conference (ICSA) benchmark |
 | Vegetarian / vegan main | **1.7** / **1.4** kgCO2e per meal | Poore & Nemecek (2018) menu archetypes via GreenCalculus |
 | Venue electricity benchmark | **3.03 kWh/person/core day** | Comparable 2025 academic conference benchmark; not metered at ICLCA |
 | Materials, swag and waste | **3.1 kgCO2e/person** (0.3 print + 2.3 swag + 0.5 waste) | Comparable 2025 academic conference benchmark; no ICLCA-specific data |
+
+**Factor applicability caveat:** DEFRA's air and rail factors are UK-based. This case study uses DEFRA's **UK domestic air band (0.229)** as a proxy for the assumed 2,400 km China round trip, and **UK national rail (0.03546)** as a proxy for the China-domestic rail action. These are screening proxies, not China-specific factors. For sensitivity, using DEFRA's short-haul air factor (0.126) for that China travel would reduce travel emissions by about **17.3 tCO2e** and the rail action from **8.13** to about **3.80 tCO2e**, changing the action order. Disclose this factor-choice limitation alongside any results.
 
 ### Baseline result
 
@@ -97,7 +99,7 @@ The report ranks seven actions by indicative saving in the baseline scenario:
 6. Cut venue electricity by 20% — **0.13 tCO2e**
 7. Consolidate shuttle and tour routes by 20% — **0.03 tCO2e**
 
-Savings are indicative, not additive or guaranteed. The list recalculates with the scenario: for example, once 2 guests per room are entered, the twin-room action is removed, and the venue action uses the actual electricity input when provided.
+Savings are indicative, not additive or guaranteed. The list recalculates with the scenario: for example, once 2 guests per room are entered, the twin-room action is removed, and the venue action uses the actual electricity input when provided. As soon as an assumption is edited, the current snapshot and its exports are hidden until **Calculate ICLCA 2026 snapshot** is clicked again, so an export cannot silently describe the previous scenario.
 
 ### Boundary and limitations
 
@@ -107,7 +109,7 @@ Savings are indicative, not additive or guaranteed. The list recalculates with t
 - **Key data gaps:** participant counts by country and travel mode, actual room-nights and room sharing, metered venue electricity and any on-site fuel use, actual meal and tour attendance plus food waste, shuttle passenger loads and route distances, material/swag/waste quantities, airport transfers, and any purchased offsets.
 - The estimate uses **activity × factor**. Flights include radiative forcing. Results should be presented as a **transparent screening estimate**, not an audited or measured footprint.
 
-Every known fact, assumption, data gap, exclusion and source is reproduced in the on-screen report, CSV and JSON. The report is suitable for a thesis appendix or an event briefing when the assumptions are disclosed.
+Every known fact, assumption, data gap, exclusion and source is reproduced in the on-screen report, CSV and JSON. The report is suitable for a thesis appendix or an event briefing only when the assumptions and the factor-applicability caveat above are disclosed.
 
 ## Why it is shaped this way
 

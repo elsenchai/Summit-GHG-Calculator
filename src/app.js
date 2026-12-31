@@ -1384,6 +1384,12 @@ function initIclcaForm() {
 }
 
 function updateIclcaFormSummary() {
+  // A report and its exports must not silently describe an older scenario once
+  // the user starts editing the assumptions that produced it.
+  if (lastIclcaReport) {
+    lastIclcaReport = null;
+    el.iclcaReport.hidden = true;
+  }
   const localZones = new Set(
     iclca2026.scenario.travel.filter((zone) => zone.local).map((zone) => zone.key)
   );

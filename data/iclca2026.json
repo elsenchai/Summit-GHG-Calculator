@@ -197,10 +197,11 @@
     },
     "flights": {
       "domestic": {
-        "label": "Domestic flight, economy, with radiative forcing",
+          "label": "Domestic flight, economy, with radiative forcing (DEFRA UK domestic-band proxy)",
         "value": 0.229,
         "unit": "kgCO2e/passenger-km",
-        "sourceIds": ["defra", "greencalculus"]
+          "sourceIds": ["defra", "greencalculus"],
+          "note": "DEFRA's domestic band is UK-territory based. Used here as a proxy for the assumed 2,400 km China round trip; this is a material screening assumption."
       },
       "shortHaul": {
         "label": "Short-haul international flight, economy, with radiative forcing",
@@ -216,10 +217,11 @@
       }
     },
     "rail": {
-      "label": "National rail",
+      "label": "National rail (UK national-rail proxy)",
       "value": 0.03546,
       "unit": "kgCO2e/passenger-km",
-      "sourceIds": ["defra", "greencalculus"]
+      "sourceIds": ["defra", "greencalculus"],
+      "note": "UK national-rail factor used as a proxy for the China-domestic rail action; a local rail factor would change the indicative saving."
     },
     "hotel": {
       "label": "Hotel room-night, China median",

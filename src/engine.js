@@ -1186,7 +1186,7 @@ export function calculateIclca2026(input, data) {
     'shuttle-cut-20',
     'shuttle',
     'Consolidate shuttle and tour routes by 20%',
-    `Assumes fewer or fuller coaches based on ${formatIclcaNumber(shuttle.busKm)} coach-km.`,
+    `Assumes 20% less coach travel at the same assumed occupancy; based on ${formatIclcaNumber(shuttle.busKm)} coach-km.`,
     shuttle.kg * 0.2
   );
   actions.sort((a, b) => b.savingKg - a.savingKg);
@@ -1196,7 +1196,10 @@ export function calculateIclca2026(input, data) {
     {
       label: 'Participants in scenario',
       value: `${participants} participants`,
-      note: `${data.event.participantNote}`,
+      note:
+        participants === data.event.reportedParticipants
+          ? data.event.participantNote
+          : `Published reports cite more than ${data.event.reportedParticipants} participants from ${data.event.countries} countries; this scenario uses an edited total of ${participants}.`,
     },
     {
       label: 'Origin mix',
@@ -1208,7 +1211,10 @@ export function calculateIclca2026(input, data) {
     {
       label: 'Hotel stays',
       value: `${outOfTownParticipants} out-of-town guests; ${hotel.sharePct}% stay in hotels; ${hotel.nights} nights; ${hotel.guestsPerRoom} guests/room → ${formatIclcaNumber(hotel.roomNights, 1)} room-nights`,
-      note: 'Assumes all out-of-town participants stay in hotels and Shanghai-local participants do not.',
+      note:
+        hotel.sharePct === 100
+          ? 'Assumes all out-of-town participants stay in hotels and Shanghai-local participants do not.'
+          : `Assumes ${hotel.sharePct}% of out-of-town participants stay in hotels and Shanghai-local participants do not.`,
     },
     {
       label: 'Venue electricity',
@@ -1216,17 +1222,20 @@ export function calculateIclca2026(input, data) {
         venue.source === 'actual'
           ? `Actual input: ${formatIclcaNumber(venue.kwh, 1)} kWh`
           : `Estimated ${formatIclcaNumber(venue.kwh, 1)} kWh (${venue.benchmarkKwhPerAttendeeDay} kWh × ${participants} attendees × ${data.event.coreDays} core days)`,
-      note: 'No metered venue electricity was available; the benchmark is from a comparable academic conference.',
+      note:
+        venue.source === 'actual'
+          ? 'Actual venue electricity entered for the event; no additional benchmark applied.'
+          : 'No metered venue electricity was available; the benchmark is from a comparable academic conference.',
     },
     {
       label: 'Meals',
       value: `${catering.lunchMeals} lunches (${input.meals.lunchStyle}), ${catering.galaMeals} gala dinners (${input.meals.galaStyle}), ${catering.coffeeBreaks} coffee-break servings`,
-      note: 'Assumes all participants attended each listed meal; hotel breakfasts are excluded.',
+      note: 'Assumes all participants attended each listed meal; meal attendance is not separately editable, and hotel breakfasts are excluded.',
     },
     {
       label: 'Shuttle and tour coaches',
       value: `${shuttle.busKm} coach-km; ${shuttle.passengersPerCoach} passengers/coach → ${formatIclcaNumber(shuttle.passengerKm)} passenger-km`,
-      note: 'Approximation from published hotel and tour shuttle loops; exact routes and loads are unknown.',
+      note: 'Approximation from published hotel and tour shuttle loops; exact routes and loads are unknown. This proxy estimates passenger-km as coach-km × passengers per coach, so it does not model the number of coaches.',
     },
     {
       label: 'Materials and waste',
@@ -1234,9 +1243,9 @@ export function calculateIclca2026(input, data) {
       note: 'Comparable-conference benchmark: 0.3 printing/paper + 2.3 swag + 0.5 waste; no ICLCA-specific data.',
     },
     {
-      label: 'Flight factors',
-      value: 'DEFRA 2025 economy factors with radiative forcing',
-      note: 'Radiative forcing captures non-CO2 high-altitude effects; no cabin-class data were available.',
+      label: 'Travel factors',
+      value: 'DEFRA 2025 economy flight factors with radiative forcing; UK rail and coach factors as proxies',
+      note: 'Radiative forcing captures non-CO2 high-altitude effects. DEFRA haul bands are UK-territory based: the domestic band is used as a proxy for the 2,400 km China round trip, and UK national rail for the China rail action. These choices affect travel totals and action rankings; no cabin-class data were available.',
     },
   ];
 

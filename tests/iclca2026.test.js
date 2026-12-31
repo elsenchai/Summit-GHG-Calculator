@@ -223,6 +223,10 @@ test('updates totals when venue, hotel, travel, and meal assumptions change', ()
   assert.equal(report.results.venue.source, 'actual');
   assert.equal(report.results.venue.kg, 262);
   assert.equal(report.results.totalKgCO2e, 199063.259);
+  assert.match(
+    report.assumptions.find((item) => item.label === 'Venue electricity').note,
+    /Actual venue electricity entered/
+  );
 
   const sharedRooms = baseline();
   sharedRooms.hotel.guestsPerRoom = 2;
@@ -231,6 +235,26 @@ test('updates totals when venue, hotel, travel, and meal assumptions change', ()
   assert.equal(report.results.accommodation.kg, 10709.0055);
   assert.equal(report.results.totalKgCO2e, 188727.3415);
   assert.ok(!report.actions.some((action) => action.id === 'hotel-double'));
+
+  const halfHotels = baseline();
+  halfHotels.hotel.sharePct = 50;
+  report = calculateIclca2026(halfHotels, data);
+  const hotelAssumption = report.assumptions.find((item) => item.label === 'Hotel stays');
+  assert.match(hotelAssumption.value, /50% stay in hotels/);
+  assert.match(hotelAssumption.note, /50% of out-of-town participants/);
+  assert.doesNotMatch(hotelAssumption.note, /all out-of-town/);
+
+  const editedParticipants = baseline();
+  editedParticipants.travel[0].count = 50;
+  report = calculateIclca2026(editedParticipants, data);
+  assert.match(
+    report.assumptions.find((item) => item.label === 'Participants in scenario').note,
+    /edited total of 220/
+  );
+  assert.match(
+    report.assumptions.find((item) => item.label === 'Travel factors').note,
+    /UK-territory based/
+  );
 
   const railChina = baseline();
   railChina.travel.find((zone) => zone.zone === 'china').mode = 'rail';
