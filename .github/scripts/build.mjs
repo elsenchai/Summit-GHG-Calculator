@@ -2,8 +2,9 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Always locate files relative to build.mjs, even if run from another folder
-const ROOT = dirname(fileURLToPath(import.meta.url));
+// Scripts live in .github/scripts; the repo root is two levels up.
+// Locate files relative to build.mjs, even if run from another folder.
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT_FILE = join(ROOT, 'dist', 'calculator.html');
 
 // Read a text file and strip Windows Notepad's invisible BOM marker if present

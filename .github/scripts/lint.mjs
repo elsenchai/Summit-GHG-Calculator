@@ -3,7 +3,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-const ROOT = dirname(fileURLToPath(import.meta.url));
+// Scripts live in .github/scripts; the repo root is two levels up.
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const errors = [];
 
 const fail = (msg) => errors.push(msg);
@@ -12,8 +13,8 @@ const fail = (msg) => errors.push(msg);
 const jsFiles = [
   'src/engine.js',
   'src/app.js',
-  'build.mjs',
-  'lint.mjs',
+  '.github/scripts/build.mjs',
+  '.github/scripts/lint.mjs',
   'tests/engine.test.js',
   'tests/tier1.test.js',
   'tests/sedg.test.js',
